@@ -113,6 +113,7 @@ German H, B, Fis, Es) or as solfège (re, si bemol), with major and minor.
 | reggae | one drop, the skank on 2 and 4, organ bubble | G, 76 |
 | bossa | rim-click pattern, nylon guitar, Rhodes | C, 128 |
 | tango | the bandoneon marking every beat, then the 3-3-2, the bass dragging into 3 | D minor, 112 |
+| march | the old gymnastics piano on the radio: oom on 1 and 3, the chord on 2 and 4, a little run into each round | C, 120 |
 
 Every part has its own groove in every style: drums, bass, piano, guitar,
 organ, strings, brass, sax and bandoneon. "The whole band" brings in the
@@ -177,6 +178,24 @@ Deleting needs the panel's access token.
 | `ovos.jamband.stop` | | as `list` |
 
 The skill's own jams have ids that start with `skill:`.
+
+## Background music for other skills
+
+Another skill can have the band play quietly under what it does – a workout
+that counts in time with the music, a game, a story. It is a groove with no
+voice, no screen and no conversation of its own: what you say still goes to
+that skill. It gives way when you start a jam of your own, and while OVOS
+speaks the MIDI plugin turns it down as usual.
+
+| Message | Data | Answer (`<message>.response`) |
+|---|---|---|
+| `ovos.jamband.background.start` | `style`, `tempo`, `parts` (default: the style's band), `volume` (0–1, default 0.45) | `ok`, and the beat grid: `bar_start` (the wall time, `time.time()`, at which bar 0 starts), `tempo`, `beats_per_bar` – plus `style`, `key`, `parts`, `for`. Or `error`: `busy` (a jam is playing) or `no_midi` |
+| `ovos.jamband.background.stop` | `finish` (default true: a last chord on the next bar line) | `ok` |
+| `ovos.jamband.background.status` | | as `start`, or `playing: false` |
+
+Bar *n* starts at `bar_start + n × beats_per_bar × 60 / tempo`, so a skill can
+put what it says on the beat. [ovos-skill-exercise-coach](https://github.com/emkay-voice/ovos-skill-exercise-coach)
+counts its exercises this way.
 
 ## Install
 ```bash

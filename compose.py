@@ -16,9 +16,9 @@ from .styles import STYLES
 SOLOISTS = {"swing": ["sax", "brass", "piano"], "blues": ["guitar", "organ", "sax", "piano"],
             "rock": ["guitar", "organ"], "pop": ["piano", "guitar", "strings"], "funk": ["sax", "brass", "guitar"],
             "disco": ["brass", "strings", "guitar"], "reggae": ["organ", "guitar"], "bossa": ["sax", "guitar", "piano"],
-            "tango": ["bandoneon", "strings", "piano"]}
+            "tango": ["bandoneon", "strings", "piano"], "march": ["piano"]}
 LEADS = {"swing": "sax", "blues": "sax", "rock": "guitar", "pop": "piano", "funk": "sax", "disco": "brass",
-         "reggae": "organ", "bossa": "sax", "tango": "bandoneon"}
+         "reggae": "organ", "bossa": "sax", "tango": "bandoneon", "march": "piano"}
 
 
 def chords_for(tune_id: str, mel: M.Melody, key, style_name: str) -> list:

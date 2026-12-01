@@ -59,7 +59,7 @@ from .compose import LEADS, chords_for, compose
 from .jam import Jam, State
 from .jams import Jams
 from .listen import Listen
-from .styles import DEFAULT, PARTS, STYLES
+from .styles import CHANNEL, DEFAULT, PARTS, STYLES
 from .words import Words
 
 SKILL_ROOT = Path(__file__).resolve().parent
@@ -67,9 +67,10 @@ MIDI_WAIT = 3.0             # seconds to wait for the MIDI plugin to answer
 KEEP_ACTIVE_BARS = 8        # say so to OVOS every this many bars: what you say goes to the jam first
 ANSWER_WAIT = 25.0          # a question Emkay asked waits this long for its answer
 SAVE_AFTER_BARS = 8         # a jam this long is worth offering to save
+BACKGROUND_VOLUME = 0.45    # background music for another skill: this loud (0-1), unless it asks otherwise
 #: who solos when you just say "a solo"
 SOLOIST = {"swing": "sax", "blues": "guitar", "rock": "guitar", "pop": "piano", "funk": "sax",
-           "disco": "brass", "reggae": "organ", "bossa": "sax", "tango": "bandoneon"}
+           "disco": "brass", "reggae": "organ", "bossa": "sax", "tango": "bandoneon", "march": "piano"}
 
 
 class JamBandSkill(ConversationalSkill):
@@ -80,6 +81,7 @@ class JamBandSkill(ConversationalSkill):
         self._words: dict = {}
         self._lock = threading.RLock()
         self.asking: dict | None = None        # a question Emkay asked: {"what", "until", ...}
+        self.background: dict | None = None    # music under another skill: {"jam", "for"}
         self.playing_name = ""                  # the saved (or Emkay's own) jam being played: the screen's title
         self.offer_save = True                  # at the end: "Shall I save it?" (not for a saved jam as it was)
         self.guided = False
@@ -93,7 +95,11 @@ class JamBandSkill(ConversationalSkill):
                                   ("ovos.jamband.jams.delete", self.handle_panel_delete),
                                   ("ovos.jamband.jams.midi", self.handle_panel_midi),
                                   ("ovos.jamband.jams.play", self.handle_panel_play),
-                                  ("ovos.jamband.stop", self.handle_panel_stop)):
+                                  ("ovos.jamband.stop", self.handle_panel_stop),
+                                  # background music for other skills (a workout, a game, ...)
+                                  ("ovos.jamband.background.start", self.handle_background_start),
+                                  ("ovos.jamband.background.stop", self.handle_background_stop),
+                                  ("ovos.jamband.background.status", self.handle_background_status)):
             self.add_event(msg_type, handler)
 
     def words(self) -> Words:
@@ -121,6 +127,7 @@ class JamBandSkill(ConversationalSkill):
 
     def _new_jam(self, band, state=None, script=None) -> Jam:
         self.stop()
+        self._stop_background()            # your own jam comes first
         with self._lock:
             self.jam = Jam(self._send, self.skill_id, float(band.get("latency", 0.3)), on_bar=self._on_bar,
                            state=state, script=script)
@@ -317,6 +324,88 @@ class JamBandSkill(ConversationalSkill):
     def handle_panel_stop(self, message):
         self.stop()
         self.bus.emit(message.response(self._panel_list()))
+
+    # ------------------------------------------------------------ background music
+    # Another skill can have the band play under what it does: a workout
+    # counting in time, a game, a story. It is a quiet groove with no voice,
+    # no screen and no conversation of its own - what you say still goes to
+    # that skill, not to the band - and it gives way when you start a jam.
+    def handle_background_start(self, message):
+        """Data: style, tempo, parts (default: the style's band), volume
+        (0-1). Answer: ok, and the beat grid - bar_start (wall time,
+        time.time(), when the first bar starts), tempo, beats_per_bar - or
+        error: "busy" (a jam is playing) or "no_midi"."""
+        d = message.data or {}
+        if self.jam and self.jam.running:
+            self.bus.emit(message.response({"ok": False, "error": "busy"}))
+            return
+        band = self._band()
+        if not band:
+            self.bus.emit(message.response({"ok": False, "error": "no_midi"}))
+            return
+        style = STYLES.get(str(d.get("style") or "").lower(), STYLES[DEFAULT])
+        try:
+            tempo = int(min(220, max(40, float(d.get("tempo") or style.tempo))))
+        except (TypeError, ValueError):
+            tempo = style.tempo
+        parts = [p for p in (d.get("parts") or style.band) if p in PARTS] or list(style.band)
+        try:
+            volume = min(1.0, max(0.0, float(d.get("volume", BACKGROUND_VOLUME))))
+        except (TypeError, ValueError):
+            volume = BACKGROUND_VOLUME
+        who = str(d.get("source") or (message.context or {}).get("skill_id") or "")
+        self._stop_background()
+        latency = float(band.get("latency", 0.3))
+        state = State(style=style, key=style.key, tempo=tempo, parts=parts, tempo_chosen=True)
+        jam = Jam(self._send, f"{self.skill_id}.background", latency, state=state)
+        jam.bar_start = time.time() + latency + 0.5        # the grid is known before it starts
+        self._volume(jam.source, volume)
+        with self._lock:
+            self.background = {"jam": jam, "for": who}
+        jam.start()
+        self.bus.emit(message.response(self._background_info()))
+
+    def handle_background_stop(self, message):
+        """Data: finish (default true: end on a last chord at the next bar line)."""
+        finish = (message.data or {}).get("finish", True)
+        self.bus.emit(message.response({"ok": self._stop_background(bool(finish))}))
+
+    def handle_background_status(self, message):
+        self.bus.emit(message.response(self._background_info()))
+
+    def _background_info(self) -> dict:
+        bg = self.background
+        if not bg or not bg["jam"].running:
+            return {"ok": False, "playing": False}
+        jam = bg["jam"]
+        with jam.lock:
+            # the grid: bar `jam.bar` starts at jam.bar_start, so bar 0 started this long before
+            first = jam.bar_start - jam.bar * jam.bar_seconds
+        return {"ok": True, "playing": True, "for": bg["for"], "bar_start": first,
+                "tempo": jam.state.tempo, "beats_per_bar": 4, "style": jam.state.style.name,
+                "key": jam.state.key.name, "parts": list(jam.state.parts)}
+
+    def _stop_background(self, finish: bool = False) -> bool:
+        with self._lock:
+            bg, self.background = self.background, None
+        if not bg:
+            return False
+        jam = bg["jam"]
+        if finish and jam.running:
+            jam.finish()
+            after = 2 * jam.bar_seconds + 3      # the last chord rings out first
+        else:
+            jam.stop()
+            after = 0.2
+        # back to full volume for whatever plays next
+        t = threading.Timer(after, self._volume, (jam.source, 100 / 127))
+        t.daemon = True
+        t.start()
+        return True
+
+    def _volume(self, source: str, volume: float):
+        events = [["cc", 0, ch, 7, round(127 * volume)] for ch in sorted(set(CHANNEL.values()))]
+        self._send("ovos.midi.events", {"source": source, "at": time.time(), "events": events})
 
     # ------------------------------------------------------------ questions
     def _ask(self, what: str, dialog: str, data: dict | None = None, **more):

@@ -22,7 +22,7 @@ SCALES = {
     "harmonic": (0, 2, 3, 5, 7, 8, 11),
 }
 STYLE_SCALE = {"blues": "blues", "swing": "major", "rock": "blues", "funk": "dorian", "disco": "minor_pent",
-               "pop": "major_pent", "reggae": "major_pent", "bossa": "major", "tango": "harmonic"}
+               "pop": "major_pent", "reggae": "major_pent", "bossa": "major", "tango": "harmonic", "march": "major"}
 #: one bar's rhythms: (beat, beats); None is a breath
 RHYTHMS = {
     "swing": [[(0, .5), (.5, .5), (1, .5), (1.5, .5), (2, 1), (3, .5), (3.5, .5)],

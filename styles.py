@@ -47,7 +47,7 @@ class Style:
 DRUMS = {"kick": KICK, "rim": RIM, "snare": SNARE, "clap": CLAP, "hat": HAT, "pedal": PEDAL, "open": OPEN,
          "crash": CRASH, "ride": RIDE, "tom": TOM}
 #: how a bass can walk (bar_notes below plays each)
-BASSES = ("walking", "boogie", "eighths", "octaves", "funk", "onedrop", "bossa", "tango", "roots")
+BASSES = ("walking", "boogie", "eighths", "octaves", "funk", "onedrop", "bossa", "tango", "march", "roots")
 STYLE_DIR = Path(__file__).resolve().parent / "styles"
 
 
@@ -147,6 +147,14 @@ def bar_notes(style: Style, part: str, ctx: BarContext) -> list:
             for beat, p, d in ((0, r, 1.4), (1.5, fifth - 12 if fifth > 45 else fifth, 0.45),
                                (2, fifth - 12 if fifth > 45 else fifth, 1.4), (3.5, r, 0.45)):
                 note(beat, p, 92, d)
+        elif kind == "march":
+            # the left hand of the old gymnastics pianist on the radio: oom on 1 and 3
+            low_fifth = fifth - 12 if fifth > 45 else fifth
+            note(0, r, 100, 0.9)
+            note(2, low_fifth, 92, 0.9)
+            if ctx.last_of_phrase:                         # a little run up into the next round
+                note(3, approach, 84, 0.45)
+                note(3.5, approach + (1 if approach < n else -1), 84, 0.45)
         elif kind == "tango":
             for beat, p, vel in ((0, r, 108), (1, r, 82), (2, fifth, 100), (3, r, 82)):
                 note(beat, p, vel, 0.42)

@@ -169,3 +169,51 @@ def test_in_danish(skill, monkeypatch):
     assert say(skill, "tonerne er a c e a") and said(skill)[-1] == "got_melody"
     assert say(skill, "melodien på trompeter") and skill.jam.state.lead == "brass"
     assert say(skill, "gem det som fredagsreggae") and said(skill)[-1] == "saved"
+
+
+# ------------------------------------------------------------ background music for other skills
+def _ask(skill, msg_type, data=None):
+    skill.bus.emit.reset_mock()
+    getattr(skill, {"ovos.jamband.background.start": "handle_background_start",
+                    "ovos.jamband.background.stop": "handle_background_stop",
+                    "ovos.jamband.background.status": "handle_background_status"}[msg_type])(
+        Message(msg_type, data or {}, {"skill_id": "ovos-skill-exercise-coach.test"}))
+    return [c[0][0] for c in skill.bus.emit.call_args_list if c[0][0].msg_type == msg_type + ".response"][-1].data
+
+
+def test_background_plays_under_another_skill(skill):
+    before = time.time()
+    answer = _ask(skill, "ovos.jamband.background.start", {"style": "bossa", "tempo": 120, "volume": 0.3})
+    assert answer["ok"] and answer["tempo"] == 120 and answer["beats_per_bar"] == 4
+    assert answer["style"] == "bossa" and answer["for"] == "ovos-skill-exercise-coach.test"
+    assert before < answer["bar_start"] < before + 2
+    time.sleep(0.2)
+    events = sent(skill, "ovos.midi.events")
+    assert events[0]["events"][0][:4] == ["cc", 0, 1, 7] and events[0]["events"][0][4] == round(127 * 0.3)
+    assert any(e["events"] and e["at"] == answer["bar_start"] for e in events[1:])
+    # no voice, no screen, and what you say is not for the band
+    skill.speak_dialog.assert_not_called()
+    skill.gui.show_page.assert_not_called()
+    assert not skill.can_converse(Message("", {"utterances": ["faster"]}))
+    status = _ask(skill, "ovos.jamband.background.status")
+    assert status["playing"] and status["bar_start"] == answer["bar_start"]
+
+
+def test_background_stops_and_gives_way(skill):
+    _ask(skill, "ovos.jamband.background.start", {"style": "pop", "parts": ["drums", "piano", "nope"]})
+    assert skill.background["jam"].state.parts == ["drums", "piano"]
+    assert _ask(skill, "ovos.jamband.background.stop", {"finish": False})["ok"]
+    assert skill.background is None
+    assert not _ask(skill, "ovos.jamband.background.status")["playing"]
+    # your own jam comes first: a background groove ends when you start one ...
+    _ask(skill, "ovos.jamband.background.start", {})
+    bg = skill.background["jam"]
+    skill.handle_jam(MagicMock(data={"utterance": "let's jam"}))
+    assert skill.background is None and not bg.running
+    # ... and none starts while you jam
+    assert _ask(skill, "ovos.jamband.background.start", {})["error"] == "busy"
+
+
+def test_background_needs_the_band(skill):
+    skill.bus.band = None
+    assert _ask(skill, "ovos.jamband.background.start", {})["error"] == "no_midi"
