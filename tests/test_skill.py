@@ -176,7 +176,8 @@ def _ask(skill, msg_type, data=None):
     skill.bus.emit.reset_mock()
     getattr(skill, {"ovos.jamband.background.start": "handle_background_start",
                     "ovos.jamband.background.stop": "handle_background_stop",
-                    "ovos.jamband.background.status": "handle_background_status"}[msg_type])(
+                    "ovos.jamband.background.status": "handle_background_status",
+                    "ovos.jamband.background.volume": "handle_background_volume"}[msg_type])(
         Message(msg_type, data or {}, {"skill_id": "ovos-skill-exercise-coach.test"}))
     return [c[0][0] for c in skill.bus.emit.call_args_list if c[0][0].msg_type == msg_type + ".response"][-1].data
 
@@ -217,3 +218,11 @@ def test_background_stops_and_gives_way(skill):
 def test_background_needs_the_band(skill):
     skill.bus.band = None
     assert _ask(skill, "ovos.jamband.background.start", {})["error"] == "no_midi"
+
+
+def test_background_volume(skill):
+    assert not _ask(skill, "ovos.jamband.background.volume", {"volume": 0.5})["ok"]
+    _ask(skill, "ovos.jamband.background.start", {"volume": 0.3})
+    skill.bus.emit.reset_mock()
+    answer = _ask(skill, "ovos.jamband.background.volume", {"volume": 0.8})
+    assert answer["ok"] and answer["volume"] == 0.8

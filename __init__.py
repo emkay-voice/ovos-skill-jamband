@@ -99,7 +99,8 @@ class JamBandSkill(ConversationalSkill):
                                   # background music for other skills (a workout, a game, ...)
                                   ("ovos.jamband.background.start", self.handle_background_start),
                                   ("ovos.jamband.background.stop", self.handle_background_stop),
-                                  ("ovos.jamband.background.status", self.handle_background_status)):
+                                  ("ovos.jamband.background.status", self.handle_background_status),
+                                  ("ovos.jamband.background.volume", self.handle_background_volume)):
             self.add_event(msg_type, handler)
 
     def words(self) -> Words:
@@ -369,6 +370,20 @@ class JamBandSkill(ConversationalSkill):
         """Data: finish (default true: end on a last chord at the next bar line)."""
         finish = (message.data or {}).get("finish", True)
         self.bus.emit(message.response({"ok": self._stop_background(bool(finish))}))
+
+    def handle_background_volume(self, message):
+        """Data: volume (0-1). Louder or quieter from now, without a stop."""
+        bg = self.background
+        if not bg or not bg["jam"].running:
+            self.bus.emit(message.response({"ok": False, "playing": False}))
+            return
+        try:
+            volume = min(1.0, max(0.0, float((message.data or {}).get("volume"))))
+        except (TypeError, ValueError):
+            self.bus.emit(message.response({"ok": False, "error": "volume"}))
+            return
+        self._volume(bg["jam"].source, volume)
+        self.bus.emit(message.response({**self._background_info(), "volume": volume}))
 
     def handle_background_status(self, message):
         self.bus.emit(message.response(self._background_info()))

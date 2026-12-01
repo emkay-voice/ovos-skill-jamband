@@ -191,6 +191,7 @@ speaks the MIDI plugin turns it down as usual.
 |---|---|---|
 | `ovos.jamband.background.start` | `style`, `tempo`, `parts` (default: the style's band), `volume` (0–1, default 0.45) | `ok`, and the beat grid: `bar_start` (the wall time, `time.time()`, at which bar 0 starts), `tempo`, `beats_per_bar` – plus `style`, `key`, `parts`, `for`. Or `error`: `busy` (a jam is playing) or `no_midi` |
 | `ovos.jamband.background.stop` | `finish` (default true: a last chord on the next bar line) | `ok` |
+| `ovos.jamband.background.volume` | `volume` (0–1) | as `status`, with `volume` |
 | `ovos.jamband.background.status` | | as `start`, or `playing: false` |
 
 Bar *n* starts at `bar_start + n × beats_per_bar × 60 / tempo`, so a skill can
