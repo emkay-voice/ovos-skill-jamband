@@ -68,7 +68,9 @@ put in time (the jam's tempo, or the one you hummed at).
 The library has tunes that are free to use: traditional songs and nursery
 rhymes, and themes by composers who died long ago (Beethoven, Mozart,
 Grieg ...). Each has its name in every language, so "Mester Jakob", "Bruder
-Jakob" and "Fra Martino" all find Frère Jacques. With
+Jakob" and "Fra Martino" all find Frère Jacques. Some are in three: Amazing
+Grace, Silent Night, Greensleeves, Scarborough Fair, Happy Birthday - a band
+playing them in four squeezes them to fit, and the other way round. With
 [ovos-skill-karaoke](https://github.com/emkay-voice/ovos-skill-karaoke)
 installed, its songbook comes too: "a tango over Hey Emkay".
 

@@ -1,0 +1,35 @@
+{
+ "names": [
+  "Happy birthday",
+  "Happy birthday to you",
+  "Zum Geburtstag viel Glück",
+  "Joyeux anniversaire",
+  "Cumpleaños feliz",
+  "Tanti auguri a te",
+  "Hurra for dig",
+  "Feliç aniversari",
+  "Zorionak zuri"
+ ],
+ "key": "C",
+ "meter": 3,
+ "say": {
+  "de": "Zum Geburtstag viel Glück",
+  "fr": "Joyeux anniversaire",
+  "es": "Cumpleaños feliz",
+  "it": "Tanti auguri a te",
+  "ca": "Feliç aniversari",
+  "eu": "Zorionak zuri"
+ },
+ "notes": [
+  "r:2 G4:.75 G4:.25",
+  "A4 G4 C5",
+  "B4:2 G4:.75 G4:.25",
+  "A4 G4 D5",
+  "C5:2 G4:.75 G4:.25",
+  "G5 E5 C5",
+  "B4 A4 F5:.75 F5:.25",
+  "E5 C5 D5",
+  "C5:3",
+  "r:3"
+ ]
+}
