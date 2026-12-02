@@ -56,7 +56,7 @@ from . import melody as M
 from . import screen
 from . import tunes as T
 from .compose import LEADS, chords_for, chords_of, compose
-from .jam import LEAD_CHANNEL, Jam, State
+from .jam import LEAD_CHANNEL, Jam, State, encode_change
 from .jams import Jams
 from .listen import Listen
 from .styles import CHANNEL, DEFAULT, PARTS, STYLES
@@ -342,7 +342,10 @@ class JamBandSkill(ConversationalSkill):
           each with an "id" (a workout's own themes): "tune" may name one,
           and "any" picks among them too
         - intro: bars the band plays before the top (the tune's last
-          chords, leading in; no melody yet)
+          chords, leading in; no melody yet). The band builds up in it: the
+          parts come in one after another, in the order given, all of them
+          by the top (unless build is false)
+        - lang: the language to name the tune in ("title" in the answer)
         - steady: true - the MIDI plugin does not turn this music down
           while OVOS speaks (it is quiet already, and the counting goes on)
 
@@ -400,9 +403,19 @@ class JamBandSkill(ConversationalSkill):
             # the last bars of the chords lead in; the top (and the melody) after them
             jam.top = intro
             jam.quiet_until = intro
+            if d.get("build", True) and len(parts) > 1:
+                # the band builds up: a part or two more each bar, everyone by the top
+                counts = [max(1, -(-(k + 1) * len(parts) // intro)) for k in range(intro)]
+                state.parts = parts[:counts[0]]
+                jam.script = [{"bar": k, "do": "change", "args": encode_change({"parts": parts[:counts[k]]})}
+                              for k in range(1, intro) if counts[k] != counts[k - 1]]
         self._volume(jam.source, volume, send)
+        title = ""
+        if tune:
+            title = T.title_of(own.get(tune) or T.every()[tune], str(d.get("lang") or self.lang or "en"))
         with self._lock:
-            self.background = {"jam": jam, "for": who, "intro": intro, "tune": tune or "", "send": send}
+            self.background = {"jam": jam, "for": who, "intro": intro, "tune": tune or "", "send": send,
+                               "title": title}
         jam.start()
         self.bus.emit(message.response(self._background_info()))
 
@@ -439,7 +452,7 @@ class JamBandSkill(ConversationalSkill):
         return {"ok": True, "playing": True, "for": bg["for"], "bar_start": first,
                 "top_start": first + bg.get("intro", 0) * jam.bar_seconds,
                 "tempo": jam.state.tempo, "beats_per_bar": 4, "style": jam.state.style.name,
-                "key": jam.state.key.name, "parts": list(jam.state.parts), "tune": bg.get("tune", "")}
+                "key": jam.state.key.name, "parts": list(jam.state.parts), "tune": bg.get("tune", ""), "title": bg.get("title", "")}
 
     def _stop_background(self, finish: bool = False) -> bool:
         with self._lock:

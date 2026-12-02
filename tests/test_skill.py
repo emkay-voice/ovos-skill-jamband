@@ -237,10 +237,11 @@ def test_background_plays_a_tune_with_an_intro(skill):
     jam = skill.background["jam"]
     assert answer["tune"] in T.TUNES and answer["tune"] != "saints"
     assert jam.state.melody is not None and jam.state.chords and jam.state.lead == "piano"
-    assert answer["top_start"] == pytest.approx(answer["bar_start"] + 2 * 2.0)
+    assert answer["top_start"] - answer["bar_start"] == pytest.approx(2 * 2.0)
     # the intro is the chords' last bars, without the melody; the top comes after
     plen = len(jam.state.progression())
     assert jam.position(0) == plen - 2 and jam.position(2) == 0 and jam.quiet_until == 2
+    assert answer["title"] == T.title(answer["tune"], "en")
     time.sleep(0.2)
     events = sent(skill, "ovos.midi.events")
     played = [e for e in events if any(ev[0] == "note" for ev in e["events"])]
@@ -270,3 +271,22 @@ def test_background_plays_a_tune_the_skill_brings(skill):
     # a tune that doesn't add up is left out; "any" picks among the skill's own too
     assert skill._background_tune("bad", [], {}) is None
     assert skill._background_tune("any", sorted(T.TUNES), {"coach:march": OWN}) == "coach:march"
+
+
+def test_the_band_builds_up_in_the_intro(skill):
+    parts = ["drums", "bass", "guitar", "piano", "brass"]
+    answer = _ask(skill, "ovos.jamband.background.start",
+                  {"style": "funk", "parts": parts, "intro": 4, "tune": "saints", "lang": "da-DK"})
+    jam = skill.background["jam"]
+    assert jam.state.parts == ["drums", "bass"]
+    assert [(e["bar"], e["args"]["parts"]) for e in jam.script] == [
+        (1, ["drums", "bass", "guitar"]), (2, ["drums", "bass", "guitar", "piano"]), (3, parts)]
+    assert answer["tempo"] == 104
+    assert answer["top_start"] - answer["bar_start"] == pytest.approx(4 * 4 * 60 / 104)
+    time.sleep(0.3)
+    assert jam.state.parts[:2] == ["drums", "bass"]
+    _ask(skill, "ovos.jamband.background.stop", {"finish": False})
+    # all at once when asked
+    _ask(skill, "ovos.jamband.background.start", {"parts": parts, "intro": 4, "build": False})
+    assert skill.background["jam"].state.parts == parts and not skill.background["jam"].script
+    _ask(skill, "ovos.jamband.background.stop", {"finish": False})

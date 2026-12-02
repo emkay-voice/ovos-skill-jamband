@@ -208,5 +208,8 @@ def find(utterance: str) -> str | None:
 
 def title(tune_id: str, lang: str = "en") -> str:
     """The tune's name to say in `lang`."""
-    t = every()[tune_id]
+    return title_of(every()[tune_id], lang)
+
+
+def title_of(t: dict, lang: str = "en") -> str:
     return (t.get("say") or {}).get(lang.split("-")[0].lower()) or t["names"][0]
