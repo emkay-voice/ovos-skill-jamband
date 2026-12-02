@@ -59,6 +59,15 @@ def onsets(spec: np.ndarray) -> np.ndarray:
     return np.maximum(flux, 0.0)
 
 
+def loudness_onsets(spec: np.ndarray) -> np.ndarray:
+    """As onsets, but without squeezing loud and soft together: how hard
+    each beat is hit - what tells the bar's first beat from the others."""
+    flux = np.maximum(0.0, np.diff(spec, axis=0)).sum(axis=1)
+    flux = np.concatenate([[0.0], flux])
+    flux -= np.convolve(flux, np.ones(16) / 16, mode="same")
+    return np.maximum(flux, 0.0)
+
+
 def _autocorr(env: np.ndarray) -> np.ndarray:
     env = env - env.mean()
     n = len(env)
@@ -105,13 +114,30 @@ def _beat_phase(env: np.ndarray, period: float) -> float:
     return best
 
 
+def _refine(env: np.ndarray, period: float) -> tuple[float, float]:
+    """The beat's length and place, to a fraction of a frame: the comb that
+    catches the most onsets, within 3% of the tempo found. (A tempo a little
+    off drifts away from the beats in a few bars, and then the strong beats
+    can't be told from the weak.)"""
+    n = len(env)
+    best = (period, _beat_phase(env, period), -1.0)
+    for p in np.linspace(period * 0.97, period * 1.03, 61):
+        for k in np.arange(0.0, p, 0.5):
+            idx = np.round(k + p * np.arange(int((n - k) / p) + 1)).astype(int)
+            idx = idx[idx < n]
+            s = float(env[idx].sum()) / max(1, len(idx))
+            if s > best[2]:
+                best = (float(p), float(k), s)
+    return best[0], best[1]
+
+
 def _strength_at(env: np.ndarray, period: float, phase: float, offset: float) -> np.ndarray:
     """The onsets at each beat (+ `offset` beats), beat after beat."""
     n = len(env)
-    pos = np.round(phase + offset * period + period * np.arange(int(n / period) + 1)).astype(int)
-    pos = pos[(pos >= 0) & (pos < n)]
-    # the strongest in a small window round each place
     w = max(1, int(period * 0.08))
+    pos = np.round(phase + offset * period + period * np.arange(int(n / period) + 1)).astype(int)
+    pos = pos[(pos >= 0) & (pos < n - w)]           # not a beat cut off at the end
+    # the strongest in a small window round each place
     return np.array([env[max(0, p - w):p + w + 1].max() for p in pos]) if len(pos) else np.zeros(1)
 
 
@@ -202,8 +228,20 @@ def analyse(x, sr: int) -> dict:
     fps = sr / HOP
     env = onsets(spec)
     tempo, tempo_sure = tempo_of(env, fps)
-    period = 60.0 * fps / tempo
-    phase = _beat_phase(env, period)
+    hits = loudness_onsets(spec)
+    # a beat and a half is the other easy mistake (it lands on beat, off-beat, beat ...):
+    # the real beat is the comb that catches the most of the music's hits in the time
+    best = None
+    for t in (tempo, tempo * 1.5, tempo / 1.5):
+        if not 50 <= t <= 220:
+            continue
+        p, ph = _refine(hits, 60.0 * fps / t)
+        strength = float(_strength_at(hits, p, ph, 0.0).mean()) / p
+        if best is None or strength > best[0] * (1.0 if t == tempo else 1.1):
+            best = (strength, p, ph)
+    _, period, phase = best
+    tempo = 60.0 * fps / period
+    env = hits
     meter, meter_sure = meter_of(env, period, phase)
     swing = swing_of(env, period, phase)
     key, key_sure = key_of_chroma(chroma(spec, sr))

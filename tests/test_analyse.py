@@ -53,3 +53,13 @@ def test_it_hears_swing():
 
 def test_quiet_is_quiet():
     assert analyse(np.zeros(SR * 5), SR) == {"error": "quiet"}
+
+
+@pytest.mark.parametrize("tempo,meter", [(84, 3), (92, 3), (110, 3), (140, 3), (170, 3), (100, 4), (126, 4), (170, 4)])
+@pytest.mark.parametrize("rng", [1, 2])
+def test_neither_a_beat_and_a_half_nor_a_drifting_beat(tempo, meter, rng):
+    """The tempo to a fraction (a little off and the beats drift apart in a
+    few bars), and a beat - not a beat and a half, which lands on beat,
+    off-beat, beat ... and in three on every other downbeat."""
+    a = analyse(_music(tempo, meter, 293.66, 2 ** (4 / 12), rng=rng), SR)
+    assert abs(a["tempo"] - tempo) <= 3 and a["beats_per_bar"] == meter, a
