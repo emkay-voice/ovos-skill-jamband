@@ -22,7 +22,10 @@ LEADS = {"swing": "sax", "blues": "sax", "rock": "guitar", "pop": "piano", "funk
 
 
 def chords_for(tune_id: str, mel: M.Melody, key, style_name: str) -> list:
-    t = T.every()[tune_id]
+    return chords_of(T.every()[tune_id], mel, key, style_name)
+
+
+def chords_of(t: dict, mel: M.Melody, key, style_name: str) -> list:
     degrees = t.get("chords") if style_name != "blues" else None
     if style_name == "blues" and t.get("chords"):
         degrees = [d if d.endswith("7") else d + "7" for d in t["chords"]]

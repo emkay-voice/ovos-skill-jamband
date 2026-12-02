@@ -136,7 +136,11 @@ def bars(notes: str) -> list[list]:
 
 
 def melody(tune_id: str) -> Melody:
-    t = every()[tune_id]
+    return melody_of(every()[tune_id])
+
+
+def melody_of(t: dict) -> Melody:
+    """The melody of a tune given as a dict (as a tune file holds it)."""
     if "melody" in t:                                   # from the songbook: (beat, pitch, beats)
         notes = [(b, p, d * 0.95) for b, p, d in t["melody"]]
         end = max(b + d for b, _, d in t["melody"])
@@ -156,9 +160,38 @@ def every() -> dict:
 
 
 def key(tune_id: str) -> Key:
-    k = every()[tune_id]["key"]
+    return key_of(every()[tune_id])
+
+
+def key_of(t: dict) -> Key:
+    k = t["key"]
     minor = k.endswith("m")
     return Key(NAMES.index(k[:-1] if minor else k), minor)
+
+
+def checked(t) -> dict | None:
+    """A tune another skill brings (as a tune file holds it), if it is one
+    that plays: its bars add up to four beats, its notes and chords are
+    known. None if not."""
+    from .music import DEGREES
+    try:
+        t = dict(t)
+        if isinstance(t.get("notes"), list):
+            t["notes"] = " | ".join(t["notes"])
+        for row in bars(t["notes"]):
+            if abs(sum(d for _, d in row) - 4) > 1e-6:
+                return None
+        key_of(t)
+        chords = t.get("chords")
+        if chords is not None and (not all(c in DEGREES for c in chords)
+                                   or len(chords) != melody_of(t).bars):
+            return None
+        if not melody_of(t).pitches():
+            return None
+        t.setdefault("names", [str(t.get("id") or "tune")])
+        return t
+    except Exception:
+        return None
 
 
 def find(utterance: str) -> str | None:

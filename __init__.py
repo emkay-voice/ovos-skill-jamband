@@ -55,7 +55,7 @@ except ImportError:  # before it, every OVOSSkill could converse
 from . import melody as M
 from . import screen
 from . import tunes as T
-from .compose import LEADS, chords_for, compose
+from .compose import LEADS, chords_for, chords_of, compose
 from .jam import LEAD_CHANNEL, Jam, State
 from .jams import Jams
 from .listen import Listen
@@ -338,6 +338,9 @@ class JamBandSkill(ConversationalSkill):
         - tune: a tune of the library, or "any" for one picked at random -
           then the band plays its melody, so the music differs each time
           within the style; "not": tunes to leave out (the last ones)
+        - own: tunes the skill brings itself, as a tune file holds them,
+          each with an "id" (a workout's own themes): "tune" may name one,
+          and "any" picks among them too
         - intro: bars the band plays before the top (the tune's last
           chords, leading in; no melody yet)
         - steady: true - the MIDI plugin does not turn this music down
@@ -374,12 +377,18 @@ class JamBandSkill(ConversationalSkill):
         self._stop_background()
         latency = float(band.get("latency", 0.3))
         state = State(style=style, key=style.key, tempo=tempo, parts=parts, tempo_chosen=True)
-        tune = self._background_tune(d.get("tune"), d.get("not") or [])
+        own = {}
+        for t in d.get("own") or []:
+            t = T.checked(t) if isinstance(t, dict) and t.get("id") else None
+            if t:
+                own[str(t["id"])] = t
+        tune = self._background_tune(d.get("tune"), d.get("not") or [], own)
         if tune:
-            state.key = T.key(tune)
+            t = own.get(tune) or T.every()[tune]
+            state.key = T.key_of(t)
             state.key_chosen = True
-            state.melody = T.melody(tune)
-            state.chords = chords_for(tune, state.melody, state.key, style.name)
+            state.melody = T.melody_of(t)
+            state.chords = chords_of(t, state.melody, state.key, style.name)
             state.lead = LEADS.get(style.name, "piano")
         send = self._send
         if steady:       # not turned down while OVOS speaks (ovos-phal-plugin-midi 0.3.0a3)
@@ -456,12 +465,13 @@ class JamBandSkill(ConversationalSkill):
         (send or self._send)("ovos.midi.events", {"source": source, "at": time.time(), "events": events})
 
     @staticmethod
-    def _background_tune(asked, avoid) -> str | None:
-        """The tune a background plays: one of the library's (free to use),
-        by its id, or any but those in `avoid`; None for none."""
+    def _background_tune(asked, avoid, own=None) -> str | None:
+        """The tune a background plays: one of the library's (free to use)
+        or of the skill's own, by its id, or any but those in `avoid`; None
+        for none."""
         if not asked:
             return None
-        library = sorted(T.TUNES)
+        library = sorted(T.TUNES) + sorted(own or {})
         if asked in library:
             return asked
         if asked != "any":

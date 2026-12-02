@@ -1,0 +1,28 @@
+{
+ "names": [
+  "This Old Man",
+  "Knick knack paddywhack",
+  "Nick nack paddy whack"
+ ],
+ "key": "C",
+ "chords": [
+  "I",
+  "I",
+  "IV",
+  "V7",
+  "I",
+  "IV",
+  "V7",
+  "I"
+ ],
+ "notes": [
+  "G4:1 E4:1 G4:2",
+  "G4:1 E4:1 G4:2",
+  "A4:1 G4:1 F4:1 E4:1",
+  "D4:1 E4:1 F4:2",
+  "E4:.5 F4:.5 G4:1 C4:.5 C4:.5 C4:1",
+  "C4:.5 D4:.5 E4:.5 F4:.5 G4:2",
+  "G4:1 D4:.5 D4:.5 F4:1 E4:.5 D4:.5",
+  "C4:4"
+ ]
+}

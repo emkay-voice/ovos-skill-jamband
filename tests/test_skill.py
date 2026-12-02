@@ -254,3 +254,19 @@ def test_background_tune_by_name_or_none(skill):
     assert skill._background_tune("saints", []) == "saints"
     assert skill._background_tune("nope", []) is None and skill._background_tune(None, []) is None
     assert skill._background_tune("any", sorted(T.TUNES)[1:]) == sorted(T.TUNES)[0]
+
+
+OWN = {"id": "coach:march", "names": ["The coach's march"], "key": "C", "chords": ["I", "V7"],
+       "notes": ["C4:1 E4:1 G4:2", "B3:1 D4:1 G4:2"]}
+
+
+def test_background_plays_a_tune_the_skill_brings(skill):
+    answer = _ask(skill, "ovos.jamband.background.start",
+                  {"style": "march", "tune": "coach:march", "own": [OWN, {"id": "bad", "key": "C", "notes": "C4:3"}]})
+    jam = skill.background["jam"]
+    assert answer["tune"] == "coach:march" and jam.state.melody.bars == 2
+    assert [c.name for c in jam.state.chords] == ["C", "G7"]
+    _ask(skill, "ovos.jamband.background.stop", {"finish": False})
+    # a tune that doesn't add up is left out; "any" picks among the skill's own too
+    assert skill._background_tune("bad", [], {}) is None
+    assert skill._background_tune("any", sorted(T.TUNES), {"coach:march": OWN}) == "coach:march"
