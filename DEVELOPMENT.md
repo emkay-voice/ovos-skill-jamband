@@ -118,3 +118,11 @@ Every locale has the same files (`tests/test_skill.py` checks): `jam.intent`,
 a `.voc` per part, style and command, and the dialogs, with a comment for
 each part as it comes in (`in_drums.dialog` ...) and its name (`name_drums.dialog`).
 Corrections from native speakers are very welcome.
+
+## Listening to music
+
+`analyse.py` works out what music is playing from a few seconds of sound, with numpy alone (it runs in
+Emkay's browser): onsets by spectral flux, the tempo by autocorrelation (leaning towards the tempos music
+is usually played at), three or four by where the strong beats fall, swing by whether the off-beats come
+a triplet late, the key by a chroma held up against the Krumhansl profiles - and from those a guess at
+the style (`style_of`). `tests/test_analyse.py` checks it on made-up music where the answer is known.

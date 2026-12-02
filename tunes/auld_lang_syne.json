@@ -1,0 +1,16 @@
+{
+ "names": ["Auld Lang Syne", "Should auld acquaintance be forgot", "Skal gammel venskab rejn forgå"],
+ "say": {"da": "Skal gammel venskab rejn forgå"},
+ "key": "F",
+ "notes": [
+  "r:3 C4",
+  "F4:1.5 F4:.5 F4 A4",
+  "G4:1.5 F4:.5 G4 A4",
+  "F4:1.5 F4:.5 A4 C5",
+  "D5:3 D5",
+  "C5:1.5 A4:.5 A4 F4",
+  "G4:1.5 F4:.5 G4 A4",
+  "F4:1.5 D4:.5 D4 C4",
+  "F4:3 r"
+ ]
+}

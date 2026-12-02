@@ -100,7 +100,8 @@ class JamBandSkill(ConversationalSkill):
                                   ("ovos.jamband.background.stop", self.handle_background_stop),
                                   ("ovos.jamband.background.status", self.handle_background_status),
                                   ("ovos.jamband.background.volume", self.handle_background_volume),
-                                  ("ovos.jamband.background.tempo", self.handle_background_tempo)):
+                                  ("ovos.jamband.background.tempo", self.handle_background_tempo),
+                                  ("ovos.jamband.analyse", self.handle_analyse)):
             self.add_event(msg_type, handler)
 
     def words(self) -> Words:
@@ -171,6 +172,63 @@ class JamBandSkill(ConversationalSkill):
         else:
             self.speak_dialog("start", {"style": style.title(self.lang), "key": w.spoken_key(jam.state.key)},
                               expect_response=True)
+
+    # -- listening to music -------------------------------------------------
+
+    def _listen_to_music(self, seconds: float = 10.0) -> dict:
+        """Record the music playing in the room and say what it is: analyse.analyse()."""
+        from .analyse import analyse
+        got = Listen(self.bus).record(seconds)
+        if not got:
+            return {"error": "no recording"}
+        x, sr = got
+        return analyse(x, sr)
+
+    def _heard(self, a: dict) -> dict:
+        """What was heard, for heard.dialog."""
+        w = self.words()
+        meter = self.dialog_renderer.render(f"time_{a['beats_per_bar']}", {}) if self.dialog_renderer else ""
+        return {"style": STYLES[a["style"]].title(self.lang), "key": w.spoken_key(_key(a)),
+                "tempo": a["tempo"], "time": meter}
+
+    @intent_handler("what_music.intent")
+    def handle_what_music(self, message):
+        """"What music is this?": listen, say what it sounds like, offer to play along."""
+        self.speak_dialog("listening_music", wait=True)
+        a = self._listen_to_music()
+        if a.get("error"):
+            self.speak_dialog("heard_nothing")
+            return
+        self.speak_dialog("heard", self._heard(a), wait=True)
+        if self.ask_yesno("play_along_ask") == "yes":
+            self._play_along(a)
+
+    @intent_handler("play_along.intent")
+    def handle_play_along(self, message):
+        """"Play along with this music": listen, then jam in its style, key and tempo."""
+        self.speak_dialog("listening_music", wait=True)
+        a = self._listen_to_music()
+        if a.get("error"):
+            self.speak_dialog("heard_nothing")
+            return
+        self.speak_dialog("heard", self._heard(a), wait=True)
+        self._play_along(a)
+
+    def _play_along(self, a: dict):
+        band = self._band()
+        if not band:
+            self.speak_dialog("no_midi")
+            return
+        jam = self._new_jam(band)
+        jam.change(style=STYLES[a["style"]], key=_key(a), tempo=int(a["tempo"]))
+        jam.start()
+        self._keep_active()
+
+    def handle_analyse(self, message):
+        """ovos.jamband.analyse {seconds}: listen to the music in the room and
+        answer what it is (analyse.analyse()) - for other skills (the music teacher)."""
+        seconds = float((message.data or {}).get("seconds") or 10.0)
+        self.bus.emit(message.response(self._listen_to_music(min(20.0, max(4.0, seconds)))))
 
     @intent_handler("guided.intent")
     def handle_guided(self, message):
@@ -926,3 +984,10 @@ class JamBandSkill(ConversationalSkill):
         jam.stop()
         self.gui.release()
         return True
+
+
+def _key(a: dict):
+    """The Key of an analysis ({"key": "Am", ...})."""
+    from .music import NAMES, Key
+    name = a["key"][:-1] if a.get("minor") else a["key"]
+    return Key(NAMES.index(name), bool(a.get("minor")))

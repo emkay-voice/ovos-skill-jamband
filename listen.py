@@ -56,6 +56,39 @@ class Listen:
     def _on_end(self, _message=None):
         self.ended.set()
 
+    def record(self, seconds: float = 10.0):
+        """Just the sound for `seconds` - music playing in the room - as
+        (samples, sample rate), or None (no recording came)."""
+        name = f"jamband-music-{int(time.time() * 1000)}"
+        self.bus.on("recognizer_loop:record_end", self._on_end)
+        try:
+            self.bus.emit(Message("recognizer_loop:state.set", {"state": "recording", "recording_name": name}))
+            t0 = time.time()
+            stopped = False
+            while time.time() - t0 < seconds + 6:
+                if self.ended.wait(0.1):
+                    break
+                if not stopped and time.time() - t0 > seconds:
+                    self.bus.emit(Message("recognizer_loop:record_stop"))
+                    stopped = True
+        finally:
+            self.bus.remove("recognizer_loop:record_end", self._on_end)
+        wav = self.folder / f"{name}.wav"
+        for _ in range(30):
+            if wav.exists():
+                break
+            time.sleep(0.1)
+        if not wav.exists():
+            return None
+        try:
+            return M.wav_samples(wav)
+        finally:
+            for p in (wav, wav.with_suffix(".json")):
+                try:
+                    p.unlink()
+                except OSError:
+                    pass
+
     def hear(self, tempo: int | None = None, bar_start: float | None = None, meter: int = 4):
         name = f"jamband-{int(time.time() * 1000)}"
         self.bus.on("ovos.midi.input", self._on_key)

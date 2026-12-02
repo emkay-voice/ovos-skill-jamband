@@ -22,6 +22,12 @@ the whole orchestra. Emkay comments as it goes, then listens again.
 You can also say it all at once: "jam a funk in E minor with drums and
 bass", or "jam a blues at 100".
 
+It listens, too: "what music is this?" - put some music on, and it listens for ten seconds and says
+what it sounds like: the style, the key, the tempo and whether it is counted in three or four ("That
+sounds like a waltz in D major, about 92 beats a minute, counted in three"). "Shall I play along?" - and
+the band joins in, in that style, key and tempo. "Play along with this" does both at once. It is a
+guess from the sound, and said as one.
+
 It plays for dancing too: "a waltz", "a Viennese waltz", "a polka", "a
 cha-cha", "salsa", "a rumba", "country", "a quadrille" - in their own time
 (a waltz in 3/4, a polka in 2/4) and over any tune: "a waltz over Ode to Joy".
@@ -207,6 +213,7 @@ speaks the MIDI plugin turns it down as usual.
 | `ovos.jamband.background.volume` | `volume` (0–1) | as `status`, with `volume` |
 | `ovos.jamband.background.tempo` | `tempo` | faster or slower from the next bar line, without a stop: as `status` – the new grid – with `change_bar` and `change_start`, the bar the new tempo begins on and when |
 | `ovos.jamband.background.status` | | as `start`, or `playing: false` |
+| `ovos.jamband.analyse` | `seconds` (10) | listens to the music in the room: `tempo`, `beats_per_bar` (3 or 4), `key` ("Am"), `minor`, `swing`, `style` (a guess, one of the styles), `sure` per part (0-1) - or `error` |
 
 Bar *n* starts at `bar_start + n × beats_per_bar × 60 / tempo`, so a skill can
 put what it says on the beat. `beats_per_bar` is the style's: 3 for the

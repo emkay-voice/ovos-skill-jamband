@@ -1,0 +1,23 @@
+{
+ "names": ["Amazing Grace", "Amazing Grace how sweet the sound"],
+ "key": "G",
+ "meter": 3,
+ "notes": [
+  "r:2 D4",
+  "G4:2 B4:.5 G4:.5",
+  "B4:2 A4",
+  "G4:2 E4",
+  "D4:2 D4",
+  "G4:2 B4:.5 G4:.5",
+  "B4:2 A4",
+  "D5:2 B4",
+  "D5:2 B4:.5 G4:.5",
+  "B4:2 A4",
+  "G4:2 E4",
+  "D4:2 D4",
+  "G4:2 B4:.5 G4:.5",
+  "B4:2 A4",
+  "G4:3",
+  "r:3"
+ ]
+}

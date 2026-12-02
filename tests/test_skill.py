@@ -325,3 +325,29 @@ def test_a_dance_style_is_named_in_the_language(skill, monkeypatch):
     name, data = skill.speak_dialog.call_args[0][:2]
     assert name == "start" and data["style"] == "Viennese waltz"
     assert skill.jam.beats_per_bar == 3
+
+
+def test_what_music_is_this(skill, monkeypatch):
+    heard = {"tempo": 92, "beats_per_bar": 3, "key": "D", "minor": False, "swing": 0.0, "style": "waltz",
+             "sure": {"tempo": 0.8, "meter": 0.7, "key": 0.6}}
+    monkeypatch.setattr(skill, "_listen_to_music", lambda seconds=10.0: dict(heard))
+    monkeypatch.setattr(skill, "ask_yesno", lambda *a, **k: "no")
+    skill.handle_what_music(Message("", {"utterance": "what music is this"}))
+    name, data = skill.speak_dialog.call_args_list[-1][0][:2]
+    assert name == "heard" and data["style"] == "waltz" and data["tempo"] == 92 and data["key"] == "D major"
+    assert data["time"] == "3"
+    started = []
+    monkeypatch.setattr(skill, "ask_yesno", lambda *a, **k: "yes")
+    monkeypatch.setattr(skill, "_play_along", lambda a: started.append(a))
+    skill.handle_what_music(Message("", {"utterance": "what music is this"}))
+    assert started and started[0]["style"] == "waltz"
+
+
+def test_play_along_in_the_key_and_tempo_heard(skill, monkeypatch):
+    from ovos_skill_jamband import _key
+    assert _key({"key": "Am", "minor": True}).name == "Am" and _key({"key": "F#", "minor": False}).name == "F#"
+    monkeypatch.setattr(skill, "_listen_to_music", lambda seconds=10.0: {"error": "quiet"})
+    said = []
+    monkeypatch.setattr(skill, "speak_dialog", lambda name, *a, **k: said.append(name))
+    skill.handle_play_along(Message("", {"utterance": "play along with this"}))
+    assert said[-1] == "heard_nothing"
