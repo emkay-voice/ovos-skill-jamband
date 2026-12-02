@@ -26,5 +26,21 @@
   "guitar": [[0, 0.4], [1, 0.4], [2, 0.4], [3, 0.4]],
   "organ": [[0, 3.9]],
   "bandoneon": [[0, 3.9]]
+ },
+ "lead": "sax",
+ "soloists": ["sax", "brass", "piano"],
+ "scale": "major",
+ "say": {
+  "en": "swing",
+  "da": "swing",
+  "de": "swing",
+  "nl": "swing",
+  "es": "swing",
+  "fr": "swing",
+  "it": "swing",
+  "pt": "swing",
+  "ca": "swing",
+  "gl": "swing",
+  "eu": "swing"
  }
 }

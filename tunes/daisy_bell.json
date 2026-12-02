@@ -1,0 +1,24 @@
+{
+ "names": ["Daisy Bell", "Daisy", "Bicycle Built for Two", "A Bicycle Built for Two"],
+ "key": "G",
+ "meter": 3,
+ "chords": ["I", "I", "IV", "I", "V7", "V7", "I", "I", "V7", "V7", "I", "I", "IV", "I", "V7", "V7"],
+ "notes": [
+  "D5:3",
+  "B4:3",
+  "G4:3",
+  "D4:3",
+  "E4 F#4 G4",
+  "E4:2 G4",
+  "D4:3",
+  "D4:3",
+  "A4:3",
+  "D5:3",
+  "B4:3",
+  "G4:3",
+  "E4 F#4 G4",
+  "A4:2 B4",
+  "A4:3",
+  "A4:2 r"
+ ]
+}

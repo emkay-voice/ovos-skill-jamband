@@ -1,0 +1,42 @@
+{
+ "tempo": 168,
+ "key": "G",
+ "beats_per_bar": 4,
+ "progression": ["I", "I", "IV", "I", "I", "I", "V7", "V7", "I", "I", "IV", "IV", "I", "V7", "I", "I"],
+ "band": ["drums", "bass", "guitar", "piano", "strings"],
+ "swing": false,
+ "bass": "twostep",
+ "programs": {"bass": 32, "piano": 0, "guitar": 25, "organ": 22, "strings": 110, "brass": 61, "sax": 66, "bandoneon": 21},
+ "drums": [
+  ["kick", 0, 88],
+  ["kick", 2, 80],
+  ["snare", 1, 70],
+  ["snare", 3, 70],
+  ["hat", 0.5, 46],
+  ["hat", 1.5, 46],
+  ["hat", 2.5, 46],
+  ["hat", 3.5, 46]
+ ],
+ "comp": {
+  "guitar": [[1, 0.4], [3, 0.4]],
+  "piano": [[1, 0.35], [3, 0.35]],
+  "organ": [[0, 3.9]],
+  "bandoneon": [[1, 0.4], [3, 0.4]]
+ },
+ "lead": "strings",
+ "soloists": ["guitar", "strings", "piano"],
+ "scale": "major_pent",
+ "say": {
+  "en": "country",
+  "da": "country",
+  "de": "country",
+  "nl": "country",
+  "es": "country",
+  "fr": "country",
+  "it": "country",
+  "pt": "country",
+  "ca": "country",
+  "gl": "country",
+  "eu": "country"
+ }
+}

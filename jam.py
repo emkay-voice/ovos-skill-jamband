@@ -51,7 +51,16 @@ class State:
     seed: int = 0                                 # the solos are drawn from it
 
     def progression(self) -> list[Chord]:
+        """A chord a bar, in the style's time. Your melody's chords go with
+        its bars: when the style counts differently (a polka over a 4/4
+        tune) they are spread over the bars the melody gets."""
+        if self.chords and self.melody:
+            return chords_in(self.chords, self.melody.meter, self.style.meter)
         return self.chords or [self.key.chord(d) for d in self.style.progression]
+
+    def tune(self) -> Melody | None:
+        """Your melody, in the style's time (a waltz over a 4/4 tune)."""
+        return self.melody.in_meter(self.style.meter) if self.melody else None
 
     # ---------------------------------------------------------- saving
     def to_dict(self) -> dict:
@@ -74,6 +83,17 @@ class State:
         st.lead = d.get("lead") or "piano"
         st.seed = int(d.get("seed", 0))
         return st
+
+
+def chords_in(chords: list, src: int, dst: int) -> list:
+    """A chord a bar of `src` beats as a chord a bar of `dst` beats (see Melody.in_meter)."""
+    if src == dst:
+        return list(chords)
+    if src == 2:                           # two 2/4 bars are a 4/4 bar: its first chord
+        chords = chords[::2]
+    if dst == 2:
+        return [c for c in chords for _ in (0, 1)]
+    return list(chords)
 
 
 def encode_chords(chords):
@@ -153,8 +173,12 @@ class Jam:
 
     # ------------------------------------------------------------ timing
     @property
+    def beats_per_bar(self) -> int:
+        return self.state.style.meter
+
+    @property
     def bar_seconds(self) -> float:
-        return 4 * 60.0 / self.state.tempo
+        return self.beats_per_bar * 60.0 / self.state.tempo
 
     @property
     def replaying(self) -> bool:
@@ -173,6 +197,7 @@ class Jam:
         solo = self.solo if self.solo and self.solo["start"] <= bar < self.solo["start"] + self.solo["bars"] else None
         ctx = BarContext(chord, nxt, st.key, bar, pos == len(prog) - 1, set(self.entering), self.memory)
         beat = 60.0 / st.tempo
+        tune = st.tune()
         notes = []
         if bar == 0 or self.entering:
             notes += programs(st.style)
@@ -189,12 +214,12 @@ class Jam:
         if solo:
             k = bar - solo["start"]
             if solo["part"] == "drums":
-                extra += drum_solo_bar(ctx, st.seed, k, solo["bars"])
+                extra += drum_solo_bar(ctx, st.seed, k, solo["bars"], st.style.meter)
             else:
                 ch = LEAD_CHANNEL if solo["part"] == "lead" else CHANNEL[solo["part"]]
                 extra += solo_bar(st.style, solo["part"], ctx, ch, st.seed + solo["start"], k, solo["bars"])
-        elif st.melody and bar >= self.quiet_until:
-            extra += lead_line(st.melody, pos % st.melody.bars, LEAD_CHANNEL)
+        elif tune and bar >= self.quiet_until:
+            extra += lead_line(tune, pos % tune.bars, LEAD_CHANNEL)
         if st.style.swing:
             for e in extra:
                 e[1] = _swing(e[1])
@@ -233,20 +258,22 @@ class Jam:
         """A break: everyone on the one, then silence - and the drums lead back in."""
         ev = []
         st = self.state
+        last = st.style.meter - 1
         for part in st.parts:
             ch = CHANNEL[part]
             if part == "drums":
                 ev += [["note", 0, 9, 49, 116, 1.5 * beat], ["note", 0, 9, 36, 116, 0.2 * beat]]
-                ev += [["note", (3 + k / 4) * beat, 9, 38 if k % 2 == 0 else 45, 80 + 10 * k, 0.15 * beat]
+                ev += [["note", (last + k / 4) * beat, 9, 38 if k % 2 == 0 else 45, 80 + 10 * k, 0.15 * beat]
                        for k in range(4)]
             elif part == "bass":
                 ev.append(["note", 0, ch, note_in(chord.root, 33), 112, 0.6 * beat])
             else:
                 for p in voicing(chord, 57 if part != "strings" else 62):
                     ev.append(["note", 0, ch, p, 104, 0.6 * beat])
-        if st.melody and bar >= self.quiet_until:
+        tune = st.tune()
+        if tune and bar >= self.quiet_until:
             pos = self.position(bar)
-            ev += [self._seconds(n, beat) for n in lead_line(st.melody, pos % st.melody.bars, LEAD_CHANNEL)]
+            ev += [self._seconds(n, beat) for n in lead_line(tune, pos % tune.bars, LEAD_CHANNEL)]
         return ev
 
     def _step(self) -> float:
@@ -459,14 +486,14 @@ class Jam:
 
 
 def render(recording: dict, max_bars: int = 400) -> list:
-    """A saved jam played without time: [(bar, tempo, events)], events in
-    seconds from the bar's start (for a MIDI file)."""
+    """A saved jam played without time: [(bar, tempo, events, beats_per_bar)],
+    events in seconds from the bar's start (for a MIDI file)."""
     out = []
     jam = Jam(lambda *_: None, "render", state=State.from_dict(recording["first"]), script=recording.get("log"))
     for bar in range(max_bars):
         jam.bar = bar
         jam._play_script(bar)
-        out.append((bar, jam.state.tempo, jam.bar_events(bar)))
+        out.append((bar, jam.state.tempo, jam.bar_events(bar), jam.beats_per_bar))
         jam.entering = set()
         if jam.ending:
             break

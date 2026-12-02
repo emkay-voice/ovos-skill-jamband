@@ -1,0 +1,38 @@
+{
+ "tempo": 120,
+ "key": "Bb",
+ "beats_per_bar": 2,
+ "progression": ["I", "I", "V7", "V7", "V7", "V7", "I", "I"],
+ "band": ["drums", "bass", "bandoneon", "brass", "sax"],
+ "swing": false,
+ "bass": "polka",
+ "programs": {"bass": 58, "piano": 0, "guitar": 24, "organ": 16, "strings": 48, "brass": 56, "sax": 71, "bandoneon": 21},
+ "drums": [
+  ["kick", 0, 92],
+  ["snare", 1, 78],
+  ["hat", 0.5, 54],
+  ["hat", 1.5, 54]
+ ],
+ "comp": {
+  "bandoneon": [[0.5, 0.3], [1.5, 0.3]],
+  "piano": [[0.5, 0.3], [1.5, 0.3]],
+  "guitar": [[0.5, 0.3], [1.5, 0.3]],
+  "organ": [[0, 1.9]]
+ },
+ "lead": "brass",
+ "soloists": ["sax", "bandoneon", "brass"],
+ "scale": "major",
+ "say": {
+  "en": "polka",
+  "da": "polka",
+  "de": "Polka",
+  "nl": "polka",
+  "es": "polka",
+  "fr": "polka",
+  "it": "polka",
+  "pt": "polka",
+  "ca": "polka",
+  "gl": "polka",
+  "eu": "polka"
+ }
+}

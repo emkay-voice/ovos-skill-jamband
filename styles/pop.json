@@ -26,5 +26,21 @@
   "guitar": [[0, 0.4], [1.5, 0.4], [2, 0.4], [3, 0.4], [3.5, 0.4]],
   "organ": [[0, 3.9]],
   "bandoneon": [[0, 3.9]]
+ },
+ "lead": "piano",
+ "soloists": ["piano", "guitar", "strings"],
+ "scale": "major_pent",
+ "say": {
+  "en": "pop",
+  "da": "pop",
+  "de": "pop",
+  "nl": "pop",
+  "es": "pop",
+  "fr": "pop",
+  "it": "pop",
+  "pt": "pop",
+  "ca": "pop",
+  "gl": "pop",
+  "eu": "pop"
  }
 }

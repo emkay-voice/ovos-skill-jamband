@@ -50,7 +50,7 @@ def test_a_saved_jam_plays_as_it_was_played(mode):
     time.sleep(1.4)
     assert jam._ticking == (mode == "timer") and not jam.running
     played = live_bars(sent)
-    again = [ev for _, _, ev in render(jam.recording())]
+    again = [ev for _, _, ev, _ in render(jam.recording())]
     assert len(played) == len(again)
     for a, b in zip(played, again):
         assert sorted(map(str, a)) == sorted(map(str, b))
@@ -90,3 +90,16 @@ def test_emkays_own_jam_has_it_all():
     bars = render(rec)
     assert len(bars) == rec["bars"]
     assert midi_bytes(rec)[:4] == b"MThd"
+
+
+def test_a_waltz_as_a_midi_file_counts_three():
+    import io
+    mido = pytest.importorskip("mido")
+    from ovos_skill_jamband.compose import compose
+    import random
+    rec = compose(random.Random(3), tune_id="daisy_bell", style_name="waltz")
+    mid = mido.MidiFile(file=io.BytesIO(midi_bytes(rec)))
+    sigs = [m for m in mid.tracks[0] if m.type == "time_signature"]
+    assert sigs and (sigs[0].numerator, sigs[0].denominator) == (3, 4)
+    end = sum(m.time for m in mid.tracks[0])
+    assert abs(end - (rec["bars"] * 3 + 1) * mid.ticks_per_beat) <= 3 * mid.ticks_per_beat

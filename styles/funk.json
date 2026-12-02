@@ -36,5 +36,21 @@
   "guitar": [[0.25, 0.12], [0.5, 0.12], [1.25, 0.12], [1.5, 0.12], [2.25, 0.12], [2.5, 0.12], [3.25, 0.12], [3.5, 0.12]],
   "organ": [[0, 3.9]],
   "bandoneon": [[0, 3.9]]
+ },
+ "lead": "sax",
+ "soloists": ["sax", "brass", "guitar"],
+ "scale": "dorian",
+ "say": {
+  "en": "funk",
+  "da": "funk",
+  "de": "funk",
+  "nl": "funk",
+  "es": "funk",
+  "fr": "funk",
+  "it": "funk",
+  "pt": "funk",
+  "ca": "funk",
+  "gl": "funk",
+  "eu": "funk"
  }
 }

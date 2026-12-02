@@ -56,7 +56,7 @@ class Listen:
     def _on_end(self, _message=None):
         self.ended.set()
 
-    def hear(self, tempo: int | None = None, bar_start: float | None = None):
+    def hear(self, tempo: int | None = None, bar_start: float | None = None, meter: int = 4):
         name = f"jamband-{int(time.time() * 1000)}"
         self.bus.on("ovos.midi.input", self._on_key)
         self.bus.on("recognizer_loop:record_end", self._on_end)
@@ -75,7 +75,7 @@ class Listen:
             self.bus.remove("ovos.midi.input", self._on_key)
             self.bus.remove("recognizer_loop:record_end", self._on_end)
         if self.keys:
-            mel = M.from_played(self.keys, tempo or 100)
+            mel = M.from_played(self.keys, tempo or 100, meter=meter)
             return mel, tempo or 100, M.key_of(mel.notes) if mel else None
         wav = self.folder / f"{name}.wav"
         for _ in range(30):                      # written just before record_end, or just after
@@ -86,7 +86,7 @@ class Listen:
             return None, tempo, None
         try:
             x, sr = M.wav_samples(wav)
-            return M.from_audio(x, sr, tempo)
+            return M.from_audio(x, sr, tempo, meter)
         finally:
             for p in (wav, wav.with_suffix(".json")):
                 try:

@@ -290,3 +290,19 @@ def test_the_band_builds_up_in_the_intro(skill):
     _ask(skill, "ovos.jamband.background.start", {"parts": parts, "intro": 4, "build": False})
     assert skill.background["jam"].state.parts == parts and not skill.background["jam"].script
     _ask(skill, "ovos.jamband.background.stop", {"finish": False})
+
+
+def test_background_in_three(skill):
+    answer = _ask(skill, "ovos.jamband.background.start", {"style": "waltz", "tempo": 90})
+    assert answer["ok"] and answer["beats_per_bar"] == 3 and answer["style"] == "waltz"
+    assert _ask(skill, "ovos.jamband.background.status")["beats_per_bar"] == 3
+
+
+def test_a_dance_style_is_named_in_the_language(skill, monkeypatch):
+    from ovos_skill_jamband.styles import STYLES
+    assert STYLES["viennese_waltz"].title("da-DK") == "wienervals"
+    assert STYLES["viennese_waltz"].title("en-US") == "Viennese waltz"
+    skill.handle_jam(Message("", {"utterance": "let's jam a viennese waltz"}))
+    name, data = skill.speak_dialog.call_args[0][:2]
+    assert name == "start" and data["style"] == "Viennese waltz"
+    assert skill.jam.beats_per_bar == 3

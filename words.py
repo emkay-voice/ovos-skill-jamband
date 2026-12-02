@@ -55,8 +55,9 @@ class Words:
         self.voc = {}
         folder = self._folder(locale_dir, lang)
         for f in folder.glob("*.voc"):
-            words = [w.strip().lower() for w in f.read_text(encoding="utf-8").splitlines()
+            words = [normal(w) for w in f.read_text(encoding="utf-8").splitlines()
                      if w.strip() and not w.startswith("#")]
+            words = [w for w in words if w]
             self.voc[f.stem] = sorted(words, key=len, reverse=True)
 
     @staticmethod
@@ -87,11 +88,15 @@ class Words:
         return [p for _, p in sorted(found)]
 
     def style(self, utterance: str) -> str | None:
+        """The style named: the longest words that are in it ("a Viennese
+        waltz" is not just a waltz)."""
         u = f" {normal(utterance)} "
+        best, length = None, 0
         for name in STYLES:
-            if any(f" {w} " in u for w in self.voc.get(name, [name])):
-                return name
-        return None
+            for w in self.voc.get(name, [name]):
+                if len(w) > length and f" {w} " in u:
+                    best, length = name, len(w)
+        return best
 
     def tempo(self, utterance: str) -> int | None:
         m = re.search(r"\b(\d{2,3})\b", utterance)

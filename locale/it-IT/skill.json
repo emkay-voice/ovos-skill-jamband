@@ -6,13 +6,14 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Jam band",
-  "description": "Una band che guidi con la voce: chiedi la batteria, poi il basso, poi tutta la band - swing, blues, rock, funk, disco, reggae, bossa o tango. Dagli una melodia (canticchiata, suonata, dicendo le note o una canzone che tutti conoscono), chiedi assoli e break, lascia che Emkay costruisca una jam con te - o che ne faccia una da solo. Salva le tue jam e risuonale. La suona lo strumento MIDI del dispositivo.",
+  "description": "Una band che guidi con la voce: chiedi la batteria, poi il basso, poi tutta la band - swing, blues, rock, funk, disco, reggae, bossa o tango. Suona anche per ballare: valzer, valzer viennese, polka, cha cha cha, salsa, rumba, country e quadriglia. Dagli una melodia (canticchiata, suonata, dicendo le note o una canzone che tutti conoscono), chiedi assoli e break, lascia che Emkay costruisca una jam con te - o che ne faccia una da solo. Salva le tue jam e risuonale. La suona lo strumento MIDI del dispositivo.",
   "examples": [
     "facciamo una jam",
     "un blues in mi",
     "aggiungi il basso",
     "un assolo di sax",
     "un reggae su Fra Martino",
+    "una polka su Fra Martino",
     "ecco la mia melodia",
     "aiutami a fare una jam",
     "sorprendimi",
@@ -23,7 +24,8 @@
     "musica",
     "jam",
     "band",
-    "divertimento"
+    "divertimento",
+    "ballo"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-jamband/main/icon.png"
 }

@@ -1,0 +1,38 @@
+{
+ "tempo": 174,
+ "key": "D",
+ "beats_per_bar": 3,
+ "fills": false,
+ "progression": ["I", "I", "I", "V7", "V7", "V7", "V7", "I", "I", "I", "I", "IV", "IV", "I", "V7", "I"],
+ "band": ["piano", "bass", "strings", "brass", "drums"],
+ "swing": false,
+ "bass": "waltz",
+ "programs": {"bass": 43, "piano": 0, "guitar": 24, "organ": 16, "strings": 48, "brass": 60, "sax": 66, "bandoneon": 21},
+ "drums": [
+  ["kick", 0, 52],
+  ["triangle", 1, 40],
+  ["triangle", 2, 34]
+ ],
+ "comp": {
+  "piano": [[1, 0.45], [2, 0.45]],
+  "guitar": [[1, 0.4], [2, 0.4]],
+  "organ": [[0, 2.9]],
+  "bandoneon": [[1, 0.4], [2, 0.4]]
+ },
+ "lead": "strings",
+ "soloists": ["strings", "piano"],
+ "scale": "major",
+ "say": {
+  "en": "Viennese waltz",
+  "da": "wienervals",
+  "de": "Wiener Walzer",
+  "nl": "Weense wals",
+  "es": "vals vienés",
+  "fr": "valse viennoise",
+  "it": "valzer viennese",
+  "pt": "valsa vienense",
+  "ca": "vals vienès",
+  "gl": "valsa vienesa",
+  "eu": "Vienako baltsa"
+ }
+}

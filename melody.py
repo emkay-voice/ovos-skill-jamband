@@ -1,7 +1,7 @@
 """Your melody: said, played or hummed, and the chords that go with it.
 
-A melody is notes on a beat grid: (beat, MIDI pitch, beats), four beats a
-bar. It comes from
+A melody is notes on a beat grid: (beat, MIDI pitch, beats), `meter`
+beats a bar (4, or 3 for a waltz, 2 for a polka). It comes from
 
   - words: "C D E C" or "do re mi do", in the language's note names
     (from_names) - a beat each;
@@ -11,7 +11,10 @@ bar. It comes from
     into notes, tuned to the key it is in and put on the grid (from_audio).
 
 fit_chords() then finds a chord a bar that suits the melody (and the
-style): the jam plays your melody with the band under it.
+style): the jam plays your melody with the band under it. in_meter() plays
+it in another time: a 4/4 tune as a waltz ("a waltz over Ode to Joy") keeps
+the first half of each bar and fits the second half into the third beat; as
+a polka each bar becomes two.
 """
 from __future__ import annotations
 
@@ -34,47 +37,85 @@ _MINOR = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17
 class Melody:
     notes: list = field(default_factory=list)      # [(beat, pitch, beats)]
     bars: int = 1
+    meter: int = 4                                  # beats a bar
 
     @property
     def beats(self) -> int:
-        return self.bars * 4
+        return self.bars * self.meter
 
     def in_bar(self, bar: int) -> list:
         """The notes of bar `bar` (0-based, the melody repeats): (beat in bar, pitch, beats)."""
+        m = self.meter
         b = bar % self.bars
-        return [(beat - 4 * b, p, d) for beat, p, d in self.notes if 4 * b <= beat < 4 * b + 4]
+        return [(beat - m * b, p, d) for beat, p, d in self.notes if m * b <= beat < m * b + m]
 
     def transposed(self, semis: int) -> "Melody":
-        return Melody([(b, p + semis, d) for b, p, d in self.notes], self.bars)
+        return Melody([(b, p + semis, d) for b, p, d in self.notes], self.bars, self.meter)
 
     def pitches(self) -> list[int]:
         return [p for _, p, _ in self.notes]
 
+    def in_meter(self, meter: int) -> "Melody":
+        """The melody in another time: bars of `meter` beats (see the top)."""
+        if meter == self.meter:
+            return self
+        if self.meter == 2:                       # two bars of 2/4 are one of 4/4
+            m = Melody(list(self.notes), -(-self.bars // 2), 4)
+        elif self.meter == 3:                     # the third beat gets the second half of the bar
+            m = Melody(_remap(self.notes, 3, 4), self.bars, 4)
+        else:
+            m = self
+        if meter == 2:
+            return Melody(list(m.notes), 2 * m.bars, 2)
+        if meter == 3:
+            return Melody(_remap(m.notes, 4, 3), m.bars, 3)
+        return m
+
     def to_dict(self) -> dict:
-        return {"notes": [list(n) for n in self.notes], "bars": self.bars}
+        d = {"notes": [list(n) for n in self.notes], "bars": self.bars}
+        if self.meter != 4:
+            d["meter"] = self.meter
+        return d
 
     @classmethod
     def from_dict(cls, d: dict) -> "Melody":
-        return cls([tuple(n) for n in d.get("notes", [])], int(d.get("bars", 1)))
+        return cls([tuple(n) for n in d.get("notes", [])], int(d.get("bars", 1)), int(d.get("meter", 4)))
 
     @classmethod
-    def of(cls, notes: list) -> "Melody | None":
+    def of(cls, notes: list, meter: int = 4) -> "Melody | None":
         """A melody of `notes` [(beat, pitch, beats)], starting on beat 0 and
-        lasting whole bars (the last note held to the bar line)."""
+        lasting whole bars of `meter` beats (the last note held to the bar line)."""
         notes = sorted((float(b), int(p), float(d)) for b, p, d in notes if d > 0)
         if not notes:
             return None
         first = notes[0][0]
         notes = [(b - first, p, d) for b, p, d in notes]
         end = max(b + d for b, _, d in notes)
-        bars = max(1, math.ceil(end / 4 - 1e-6))
+        bars = max(1, math.ceil(end / meter - 1e-6))
         if bars == 3:                     # phrases come in 1, 2, 4 or 8 bars
             bars = 4
         elif 4 < bars < 8:
             bars = 8
         b, p, d = notes[-1]
-        notes[-1] = (b, p, max(d, min(4 * bars - b, 4.0)))
-        return cls(notes, bars)
+        notes[-1] = (b, p, max(d, min(meter * bars - b, float(meter))))
+        return cls(notes, bars, meter)
+
+
+def _warp(x: float, src: int, dst: int) -> float:
+    """A beat of a `src` bar as a beat of a `dst` bar (4 <-> 3): the first
+    two beats stay, the rest is squeezed into (or stretched over) what is left."""
+    bar, pos = divmod(x, src)
+    pos = pos if pos < 2 else 2 + (pos - 2) * (dst - 2) / (src - 2)
+    return bar * dst + pos
+
+
+def _remap(notes: list, src: int, dst: int) -> list:
+    out = []
+    for b, p, d in notes:
+        start = _warp(b, src, dst)
+        end = _warp(b + d, src, dst)
+        out.append((round(start, 4), p, round(max(0.1, end - start), 4)))
+    return out
 
 
 # ------------------------------------------------------------------ keys
@@ -119,7 +160,7 @@ def place(pcs: list[int], start: int = 60) -> list[int]:
 
 
 # ------------------------------------------------------------------ said
-def from_names(tokens: list, note_of, rest_words=()) -> Melody | None:
+def from_names(tokens: list, note_of, rest_words=(), meter: int = 4) -> Melody | None:
     """A melody from note names, a beat each: `note_of(token, following)`
     gives (pitch class, words used) or (None, 0), as words.note does.
     A rest word ("pause", "rest") is a beat of silence; "long" holds the
@@ -147,13 +188,14 @@ def from_names(tokens: list, note_of, rest_words=()) -> Melody | None:
         if pc is not None:
             notes.append((beat, next(pitches), d * 0.95))
         beat += d
-    return Melody.of(notes)
+    return Melody.of(notes, meter)
 
 
 # ------------------------------------------------------------------ played
-def from_played(events: list, tempo: int, start: float | None = None) -> Melody | None:
+def from_played(events: list, tempo: int, start: float | None = None, meter: int = 4) -> Melody | None:
     """A melody from keys pressed: `events` are (time, "on"/"off", note).
-    `start` is a bar line (the jam's), else the first note starts the melody."""
+    `start` is a bar line (the jam's), else the first note starts the melody.
+    Bars of `meter` beats (the jam's)."""
     held, notes = {}, []
     for t, kind, n in sorted(events, key=lambda e: e[0]):
         if kind == "on":
@@ -178,19 +220,19 @@ def from_played(events: list, tempo: int, start: float | None = None) -> Melody 
             continue
         out.append((b, n, d))
     if start is not None:                    # drop whole empty bars before it
-        skip = 4 * int(out[0][0] // 4)
+        skip = meter * int(out[0][0] // meter)
         out = [(b - skip, n, d) for b, n, d in out]
-        return _from_bar(out)
-    return Melody.of(_legato(out))
+        return _from_bar(out, meter)
+    return Melody.of(_legato(out), meter)
 
 
-def _from_bar(notes):
-    m = Melody.of(_legato(notes))
+def _from_bar(notes, meter: int = 4):
+    m = Melody.of(_legato(notes), meter)
     if m and notes and notes[0][0] > 0:      # Melody.of moved it to beat 0: keep the pickup's place
         first = notes[0][0]
-        m = Melody([(b + first, p, d) for b, p, d in m.notes], m.bars)
+        m = Melody([(b + first, p, d) for b, p, d in m.notes], m.bars, meter)
         end = max(b + d for b, _, d in m.notes)
-        m.bars = max(m.bars, math.ceil(end / 4 - 1e-6))
+        m.bars = max(m.bars, math.ceil(end / meter - 1e-6))
     return m
 
 
@@ -385,7 +427,7 @@ def estimate_tempo(onsets: list, lo: int = 60, hi: int = 160) -> int:
     return best
 
 
-def from_audio(x, sr: int, tempo: int | None = None) -> tuple[Melody | None, int, Key | None]:
+def from_audio(x, sr: int, tempo: int | None = None, meter: int = 4) -> tuple[Melody | None, int, Key | None]:
     """A hummed (sung, whistled) melody: (melody, tempo, key)."""
     times, f0, rms = pitch_track(x, sr)
     raw = notes_from_track(times, f0, rms)
@@ -407,7 +449,7 @@ def from_audio(x, sr: int, tempo: int | None = None) -> tuple[Melody | None, int
     mid = sorted(p for _, p, _ in notes)[len(notes) // 2]
     shift = 12 * round((67 - mid) / 12)
     notes = [(b, p + shift, d) for b, p, d in notes]
-    return Melody.of(notes), tempo, key
+    return Melody.of(notes, meter), tempo, key
 
 
 def wav_samples(path: str):
@@ -452,7 +494,7 @@ def fit_chords(melody: Melody, key: Key, style_name: str = "") -> list[str]:
         tones = set(key.chord(degree).tones())
         score = 0.0
         for beat, p, d in melody.in_bar(bar):
-            w = min(d, 2.0) * (1.6 if beat in (0, 2) else 1.0)
+            w = min(d, 2.0) * (1.6 if beat == 0 or (beat == 2 and melody.meter == 4) else 1.0)
             score += w if p % 12 in tones else -0.7 * w
         return score
 
@@ -480,5 +522,6 @@ def fit_chords(melody: Melody, key: Key, style_name: str = "") -> list[str]:
 
 def lead_line(melody: Melody, bar: int, channel: int, vel: int = 96) -> list:
     """The melody's notes in bar `bar` as jam notes."""
-    return [["note", b, channel, p, vel + (8 if b in (0, 2) else 0), d * 0.92] for b, p, d in melody.in_bar(bar)]
+    strong = (0, 2) if melody.meter == 4 else (0,)
+    return [["note", b, channel, p, vel + (8 if b in strong else 0), d * 0.92] for b, p, d in melody.in_bar(bar)]
 

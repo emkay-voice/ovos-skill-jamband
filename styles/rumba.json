@@ -1,0 +1,52 @@
+{
+ "tempo": 104,
+ "key": "Dm",
+ "beats_per_bar": 4,
+ "progression": ["i", "i", "iv", "V7"],
+ "band": ["drums", "guitar", "bass", "strings", "piano"],
+ "swing": false,
+ "bass": "rumba",
+ "programs": {"bass": 32, "piano": 0, "guitar": 24, "organ": 16, "strings": 49, "brass": 61, "sax": 66, "bandoneon": 21},
+ "drums": [
+  ["maracas", 0, 50],
+  ["maracas", 0.5, 36],
+  ["maracas", 1, 50],
+  ["maracas", 1.5, 36],
+  ["maracas", 2, 50],
+  ["maracas", 2.5, 36],
+  ["maracas", 3, 50],
+  ["maracas", 3.5, 36],
+  ["clave", 0, 80, 0],
+  ["clave", 1.5, 80, 0],
+  ["clave", 3, 80, 0],
+  ["clave", 1, 80, 1],
+  ["clave", 2, 80, 1],
+  ["bongo", 1, 64],
+  ["bongo_low", 1.5, 58],
+  ["conga", 3, 76],
+  ["conga_low", 3.5, 76],
+  ["kick", 0, 64]
+ ],
+ "comp": {
+  "guitar": [[0, 0.45], [1, 0.45], [1.5, 0.45], [2, 0.45], [3, 0.45]],
+  "piano": [[0, 0.4], [1.5, 0.4], [3, 0.4]],
+  "organ": [[0, 3.9]],
+  "bandoneon": [[0, 0.45], [1.5, 0.45], [3, 0.45]]
+ },
+ "lead": "guitar",
+ "soloists": ["guitar", "strings", "piano"],
+ "scale": "harmonic",
+ "say": {
+  "en": "rumba",
+  "da": "rumba",
+  "de": "rumba",
+  "nl": "rumba",
+  "es": "rumba",
+  "fr": "rumba",
+  "it": "rumba",
+  "pt": "rumba",
+  "ca": "rumba",
+  "gl": "rumba",
+  "eu": "rumba"
+ }
+}

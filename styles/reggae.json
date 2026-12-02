@@ -23,5 +23,21 @@
   "guitar": [[1, 0.18], [3, 0.18]],
   "organ": [[0.5, 0.22], [1.5, 0.22], [2.5, 0.22], [3.5, 0.22]],
   "bandoneon": [[0, 3.9]]
+ },
+ "lead": "organ",
+ "soloists": ["organ", "guitar"],
+ "scale": "major_pent",
+ "say": {
+  "en": "reggae",
+  "da": "reggae",
+  "de": "reggae",
+  "nl": "reggae",
+  "es": "reggae",
+  "fr": "reggae",
+  "it": "reggae",
+  "pt": "reggae",
+  "ca": "reggae",
+  "gl": "reggae",
+  "eu": "reggae"
  }
 }

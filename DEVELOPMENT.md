@@ -65,12 +65,24 @@ language.
 
 ## A new style
 
-A new file in `styles/`, named after the style: its tempo, key, progression
-(as degrees), "the whole band" in the order it comes in, General MIDI
-programs, the drum pattern (`["ride", beat, velocity]`), the bass kind (one of
-`styles.BASSES`) and the comping rhythm of each part (`[beat, beats]`). Then
-its words: a `<style>.voc` in every locale. `tests/test_library.py` checks
-every style file, `tests/test_jam.py` that every part plays.
+A new file in `styles/`, named after the style: its tempo (quarter notes a
+minute), key, progression (as degrees, a bar each), "the whole band" in the
+order it comes in, General MIDI programs, the drum pattern (`["ride", beat,
+velocity]`, or `["clave", beat, velocity, 0]` for a hit on every other bar -
+0 the even bars, 1 the odd: a two-bar clave), the bass kind (one of
+`styles.BASSES`) and the comping rhythm of each part (`[beat, beats]`); and:
+
+- `beats_per_bar`: 4 (the default), 3 (a waltz) or 2 (a polka) - every
+  pattern is written for it, and a bar of the jam is this long
+- `fills`: `false` for no drum fill and crash at the end of each round (a waltz)
+- `lead`: who plays a melody; `soloists`: who solos ("a solo": the first)
+- `scale`: what solos are made of (`solo.SCALES`)
+- `say`: its name in every language (`"en"`, `"da"`, ...), as it is spoken
+
+Then its words: a `<style>.voc` in every locale (the longest words that are
+in a sentence win, so "Viennese waltz" is not taken for "waltz").
+`tests/test_library.py` checks every style file, `tests/test_jam.py` that
+every part plays inside its bar.
 
 ## A new tune
 
@@ -92,7 +104,11 @@ and `chords` (degrees, a bar each, where the usual chords differ from what
 ```
 
 A note is `NOTE[:beats]` (`E4` a beat, `D#5:.5` an eighth, `r:2` two beats'
-rest); bars are four beats (the tests check). Only tunes free to use:
+rest); bars are four beats, or `"meter": 3` (a waltz) or `2` (the tests
+check). A tune plays in any style's time (`Melody.in_meter`): 4/4 as 3/4
+keeps beats 1-2 and squeezes 3-4 into the third beat, 3/4 as 4/4 the
+opposite, 2/4 is half a 4/4 bar. Its chords (a bar each) follow the same way
+(`jam.chords_in`). Only tunes free to use:
 traditional, or by composers who died more than 70 years ago - a melody is
 protected just like words.
 

@@ -1,0 +1,47 @@
+{
+ "tempo": 120,
+ "key": "Am",
+ "beats_per_bar": 4,
+ "progression": ["i", "iv", "V7", "i"],
+ "band": ["drums", "bass", "piano", "sax", "strings"],
+ "swing": false,
+ "bass": "chacha",
+ "programs": {"bass": 32, "piano": 0, "guitar": 24, "organ": 16, "strings": 48, "brass": 61, "sax": 73, "bandoneon": 21},
+ "drums": [
+  ["cowbell", 0, 84],
+  ["cowbell", 1, 66],
+  ["cowbell", 2, 84],
+  ["cowbell", 3, 66],
+  ["guiro_long", 0, 60],
+  ["guiro", 0.5, 46],
+  ["guiro_long", 2, 60],
+  ["guiro", 2.5, 46],
+  ["conga_slap", 1, 76],
+  ["conga", 3, 84],
+  ["conga_low", 3.5, 84],
+  ["kick", 0, 70],
+  ["kick", 2, 60]
+ ],
+ "comp": {
+  "piano": [[0, 0.4], [1, 0.4], [1.5, 0.4], [2.5, 0.4], [3, 0.3], [3.5, 0.3]],
+  "guitar": [[0, 0.4], [1.5, 0.4], [3, 0.3], [3.5, 0.3]],
+  "organ": [[0, 3.9]],
+  "bandoneon": [[0, 0.4], [1.5, 0.4], [3, 0.3], [3.5, 0.3]]
+ },
+ "lead": "sax",
+ "soloists": ["sax", "piano"],
+ "scale": "dorian",
+ "say": {
+  "en": "cha-cha",
+  "da": "cha-cha-cha",
+  "de": "Cha-Cha-Cha",
+  "nl": "cha-cha-cha",
+  "es": "chachachá",
+  "fr": "cha-cha-cha",
+  "it": "cha cha cha",
+  "pt": "chá-chá-chá",
+  "ca": "txa-txa-txa",
+  "gl": "chachachá",
+  "eu": "txa-txa-txa"
+ }
+}

@@ -6,13 +6,14 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Banda de jam",
-  "description": "Uma banda que diriges com a voz: pede bateria, depois baixo, depois a banda toda - swing, blues, rock, funk, disco, reggae, bossa ou tango. Dá-lhe uma melodia (cantarolada, tocada, dizendo as notas ou uma música que todos conhecem), pede solos e breaks, deixa o Emkay construir uma jam contigo - ou fazer uma sozinho. Guarda as tuas jams e toca-as outra vez. Tocada pelo instrumento MIDI do dispositivo.",
+  "description": "Uma banda que diriges com a voz: pede bateria, depois baixo, depois a banda toda - swing, blues, rock, funk, disco, reggae, bossa ou tango. Também toca para dançar: valsa, valsa vienense, polka, chá-chá-chá, salsa, rumba, country e quadrilha. Dá-lhe uma melodia (cantarolada, tocada, dizendo as notas ou uma música que todos conhecem), pede solos e breaks, deixa o Emkay construir uma jam contigo - ou fazer uma sozinho. Guarda as tuas jams e toca-as outra vez. Tocada pelo instrumento MIDI do dispositivo.",
   "examples": [
     "vamos improvisar",
     "um blues em mi",
     "junta o baixo",
     "um solo de saxofone",
     "um reggae sobre Frei João",
+    "uma polka sobre Frei João",
     "aqui está a minha melodia",
     "ajuda-me a fazer uma jam",
     "surpreende-me",
@@ -23,7 +24,8 @@
     "música",
     "jam",
     "banda",
-    "diversão"
+    "diversão",
+    "dança"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-jamband/main/icon.png"
 }

@@ -1,0 +1,38 @@
+{
+ "tempo": 116,
+ "key": "D",
+ "beats_per_bar": 2,
+ "fills": false,
+ "progression": ["I", "IV", "V7", "I", "I", "IV", "V7", "I"],
+ "band": ["piano", "bass", "strings", "sax", "drums"],
+ "swing": false,
+ "bass": "quadrille",
+ "programs": {"bass": 43, "piano": 0, "guitar": 24, "organ": 16, "strings": 48, "brass": 61, "sax": 73, "bandoneon": 21},
+ "drums": [
+  ["kick", 0, 50],
+  ["snare", 1, 34],
+  ["triangle", 0, 30]
+ ],
+ "comp": {
+  "piano": [[0.5, 0.3], [1, 0.3], [1.5, 0.3]],
+  "guitar": [[0.5, 0.3], [1.5, 0.3]],
+  "organ": [[0, 1.9]],
+  "bandoneon": [[0.5, 0.3], [1.5, 0.3]]
+ },
+ "lead": "strings",
+ "soloists": ["strings", "sax", "piano"],
+ "scale": "major",
+ "say": {
+  "en": "quadrille",
+  "da": "kvadrille",
+  "de": "Quadrille",
+  "nl": "quadrille",
+  "es": "cuadrilla",
+  "fr": "quadrille",
+  "it": "quadriglia",
+  "pt": "quadrilha",
+  "ca": "quadrilla",
+  "gl": "cuadrilla",
+  "eu": "kuadrilla"
+ }
+}

@@ -23,8 +23,10 @@
                               and it is yours to change
   "what jams do I have?"      yours, and the ones that come with the skill
 
-Styles: swing, blues, rock, pop, funk, disco, reggae, bossa, tango - each
-with its own groove for every part, in any key. The band is
+Styles: swing, blues, rock, pop, funk, disco, reggae, bossa, tango, march,
+and for dancing waltz, Viennese waltz, polka, cha-cha, salsa, rumba, country
+and quadrille (the waltzes in 3/4, polka and quadrille in 2/4) - each with
+its own groove for every part, in any key. The band is
 ovos-phal-plugin-midi, the device's MIDI instrument: the jam sends it a
 bar ahead, so a change is heard on the next bar line and the music never
 stops. While the jam plays, what you say goes to it first (no wake word
@@ -68,9 +70,6 @@ KEEP_ACTIVE_BARS = 8        # say so to OVOS every this many bars: what you say 
 ANSWER_WAIT = 25.0          # a question Emkay asked waits this long for its answer
 SAVE_AFTER_BARS = 8         # a jam this long is worth offering to save
 BACKGROUND_VOLUME = 0.45    # background music for another skill: this loud (0-1), unless it asks otherwise
-#: who solos when you just say "a solo"
-SOLOIST = {"swing": "sax", "blues": "guitar", "rock": "guitar", "pop": "piano", "funk": "sax",
-           "disco": "brass", "reggae": "organ", "bossa": "sax", "tango": "bandoneon", "march": "piano"}
 
 
 class JamBandSkill(ConversationalSkill):
@@ -169,7 +168,7 @@ class JamBandSkill(ConversationalSkill):
         elif parts:
             self._add(parts)
         else:
-            self.speak_dialog("start", {"style": style.name, "key": w.spoken_key(jam.state.key)},
+            self.speak_dialog("start", {"style": style.title(self.lang), "key": w.spoken_key(jam.state.key)},
                               expect_response=True)
 
     @intent_handler("guided.intent")
@@ -225,9 +224,9 @@ class JamBandSkill(ConversationalSkill):
                       tune_id=T.find(message.data.get("utterance", "")))
         jam = self._new_jam(band, State.from_dict(rec["first"]), rec["log"])
         tune = T.title(rec["tune"], self.lang)
-        self.playing_name = f"{tune} · {rec['style']}"
+        self.playing_name = f"{tune} · {STYLES[rec['style']].title(self.lang)}"
         soloists = [self._name(p) for p in rec["soloists"]]
-        self.speak_dialog("surprise", {"tune": tune, "style": rec["style"], "soloists": self._join(soloists)},
+        self.speak_dialog("surprise", {"tune": tune, "style": STYLES[rec["style"]].title(self.lang), "soloists": self._join(soloists)},
                           wait=True)
         jam.start()
         self._keep_active()
@@ -451,7 +450,7 @@ class JamBandSkill(ConversationalSkill):
             first = jam.bar_start - jam.bar * jam.bar_seconds
         return {"ok": True, "playing": True, "for": bg["for"], "bar_start": first,
                 "top_start": first + bg.get("intro", 0) * jam.bar_seconds,
-                "tempo": jam.state.tempo, "beats_per_bar": 4, "style": jam.state.style.name,
+                "tempo": jam.state.tempo, "beats_per_bar": jam.beats_per_bar, "style": jam.state.style.name,
                 "key": jam.state.key.name, "parts": list(jam.state.parts), "tune": bg.get("tune", ""), "title": bg.get("title", "")}
 
     def _stop_background(self, finish: bool = False) -> bool:
@@ -517,7 +516,7 @@ class JamBandSkill(ConversationalSkill):
             if not style:
                 self._ask("style", "guide_style_again", tries=a.get("tries", 1) - 1)
                 return True
-            self._ask("key", "guide_key", {"style": style}, style=style)
+            self._ask("key", "guide_key", {"style": STYLES[style].title(self.lang)}, style=style)
             return True
         if what == "key":
             band = self._band()
@@ -587,7 +586,7 @@ class JamBandSkill(ConversationalSkill):
             return
         part = missing[0]
         data = {"part": self._name(part), "first": self._name(jam.state.parts[0]) if jam.state.parts else "",
-                "style": jam.state.style.name, "key": self.words().spoken_key(jam.state.key)}
+                "style": jam.state.style.title(self.lang), "key": self.words().spoken_key(jam.state.key)}
         self._ask("next_part", "guide_first" if intro else "guide_next", data, part=part)
 
     # ------------------------------------------------------------ while it plays
@@ -702,7 +701,7 @@ class JamBandSkill(ConversationalSkill):
             jam.change(lead=value)
             self.speak_dialog("lead", {"part": self._name(value)}, expect_response=True)
         elif what == "solo":
-            part = value or (jam.state.lead if jam.state.melody else SOLOIST.get(jam.state.style.name, "sax"))
+            part = value or (jam.state.lead if jam.state.melody else jam.state.style.soloists[0])
             jam.solo_for(part)
             self.speak_dialog("solo", {"part": self._name(part)}, expect_response=True)
         elif what == "break":
@@ -722,7 +721,7 @@ class JamBandSkill(ConversationalSkill):
             self._add(value, everyone=what == "everyone")
         elif what == "style":
             jam.change(style=STYLES[value])
-            self.speak_dialog("style", {"style": value}, expect_response=True)
+            self.speak_dialog("style", {"style": STYLES[value].title(self.lang)}, expect_response=True)
         elif what == "key":
             if jam.state.melody:     # your melody moves with it
                 semis = (value.tonic - jam.state.key.tonic + 6) % 12 - 6
@@ -802,7 +801,7 @@ class JamBandSkill(ConversationalSkill):
             jam.add(*[p for p in jam.state.style.band[:3] if p not in jam.state.parts])
         jam.intro()
         if tune:
-            self.speak_dialog("tune", {"tune": tune, "style": jam.state.style.name, "part": self._name(lead)},
+            self.speak_dialog("tune", {"tune": tune, "style": jam.state.style.title(self.lang), "part": self._name(lead)},
                               expect_response=True)
         else:
             self.speak_dialog("got_melody", {"count": len(mel.notes), "key": self.words().spoken_key(key),
@@ -834,7 +833,7 @@ class JamBandSkill(ConversationalSkill):
         try:
             jam.silent(True)
             self.speak_dialog("hum_now", wait=True)
-            mel, _tempo, key = Listen(self.bus).hear(jam.state.tempo)
+            mel, _tempo, key = Listen(self.bus).hear(jam.state.tempo, meter=jam.state.style.meter)
             jam.silent(False)
             if mel and len(mel.notes) >= 2:
                 self._use_melody(mel, key)
@@ -869,7 +868,8 @@ class JamBandSkill(ConversationalSkill):
         pos = jam.position(bar)
         upcoming = [prog[(pos + k) % len(prog)] for k in range(1, 5)]
         names = {p: self._name(p) for p in PARTS}
-        title = f"{st.style.name.title()} · {st.key.name} · {st.tempo} bpm"
+        meter = f" · {st.style.meter}/4" if st.style.meter != 4 else ""
+        title = f"{st.style.title(self.lang).capitalize()} · {st.key.name} · {st.tempo} bpm{meter}"
         if self.playing_name:
             title = f"▶ {self.playing_name} · " + title
         note = ""

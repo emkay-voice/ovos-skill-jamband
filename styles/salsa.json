@@ -1,0 +1,51 @@
+{
+ "tempo": 180,
+ "key": "G",
+ "beats_per_bar": 4,
+ "progression": ["I", "IV", "V7", "IV"],
+ "band": ["drums", "piano", "bass", "brass", "sax"],
+ "swing": false,
+ "bass": "tumbao",
+ "programs": {"bass": 32, "piano": 0, "guitar": 24, "organ": 16, "strings": 48, "brass": 56, "sax": 65, "bandoneon": 21},
+ "drums": [
+  ["clave", 0, 92, 0],
+  ["clave", 1.5, 92, 0],
+  ["clave", 3, 92, 0],
+  ["clave", 1, 92, 1],
+  ["clave", 2, 92, 1],
+  ["cowbell", 0, 90],
+  ["cowbell", 1, 70],
+  ["cowbell", 2, 90],
+  ["cowbell", 3, 70],
+  ["conga_slap", 1, 80],
+  ["conga", 3, 86],
+  ["conga", 3.5, 80],
+  ["conga_low", 2.5, 70],
+  ["maracas", 0.5, 40],
+  ["maracas", 1.5, 40],
+  ["maracas", 2.5, 40],
+  ["maracas", 3.5, 40]
+ ],
+ "comp": {
+  "piano": [[0, 0.3], [0.5, 0.3], [1.5, 0.3], [2, 0.3], [3, 0.3], [3.5, 0.3]],
+  "guitar": [[0.5, 0.3], [1.5, 0.3], [2.5, 0.3], [3.5, 0.3]],
+  "organ": [[0, 3.9]],
+  "bandoneon": [[0.5, 0.3], [1.5, 0.3], [2.5, 0.3], [3.5, 0.3]]
+ },
+ "lead": "brass",
+ "soloists": ["brass", "piano", "sax"],
+ "scale": "major",
+ "say": {
+  "en": "salsa",
+  "da": "salsa",
+  "de": "salsa",
+  "nl": "salsa",
+  "es": "salsa",
+  "fr": "salsa",
+  "it": "salsa",
+  "pt": "salsa",
+  "ca": "salsa",
+  "gl": "salsa",
+  "eu": "salsa"
+ }
+}

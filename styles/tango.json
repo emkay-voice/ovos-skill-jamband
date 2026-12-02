@@ -18,5 +18,21 @@
   "piano": [[0, 0.3], [2, 0.3]],
   "guitar": [[0, 0.45], [1.5, 0.45], [3, 0.45]],
   "organ": [[0, 3.9]]
+ },
+ "lead": "bandoneon",
+ "soloists": ["bandoneon", "strings", "piano"],
+ "scale": "harmonic",
+ "say": {
+  "en": "tango",
+  "da": "tango",
+  "de": "tango",
+  "nl": "tango",
+  "es": "tango",
+  "fr": "tango",
+  "it": "tango",
+  "pt": "tango",
+  "ca": "tango",
+  "gl": "tango",
+  "eu": "tango"
  }
 }

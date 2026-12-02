@@ -18,7 +18,7 @@ LANGS = ["en", "da", "de", "nl", "es", "fr", "it", "pt", "ca", "gl", "eu"]
 def test_every_tune_adds_up(tid):
     t = T.TUNES[tid]
     for i, bar in enumerate(T.bars(t["notes"])):
-        assert abs(sum(d for _, d in bar) - 4) < 1e-9, (tid, i + 1)
+        assert abs(sum(d for _, d in bar) - T.meter_of(t)) < 1e-9, (tid, i + 1)
     assert t["names"] and T.key(tid)
     for d in t.get("chords", []):
         assert d in DEGREES
@@ -44,8 +44,16 @@ def test_every_style_file(name):
     assert set(s.programs) >= {p for p in CHANNEL if p != "drums"}
     for d in s.progression:
         assert d in DEGREES
-    for beat, key, vel in s.drums:
-        assert 0 <= beat < 4 and 35 <= key <= 81 and 0 < vel <= 127
+    assert s.meter in (2, 3, 4) and 40 <= s.tempo <= 220
+    for beat, key, vel, every in s.drums:
+        assert 0 <= beat < s.meter and 35 <= key <= 81 and 0 < vel <= 127 and every in (None, 0, 1)
+    for part, hits in s.comp.items():
+        assert all(0 <= beat < s.meter for beat, _ in hits), part
+    assert s.lead in CHANNEL and s.soloists and set(s.soloists) <= set(CHANNEL)
+    from ovos_skill_jamband.solo import SCALES
+    assert s.scale in SCALES
+    for lang in LANGS:
+        assert s.say.get(lang), (name, lang)
     for locale in (ROOT / "locale").iterdir():
         assert (locale / f"{name}.voc").exists(), (name, locale.name)
 

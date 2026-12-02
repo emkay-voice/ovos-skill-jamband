@@ -30,5 +30,21 @@
   "guitar": [[0, 0.7], [0.75, 0.6], [1.5, 0.9], [2.5, 0.7], [3.25, 0.6]],
   "organ": [[0, 3.9]],
   "bandoneon": [[0, 3.9]]
+ },
+ "lead": "sax",
+ "soloists": ["sax", "guitar", "piano"],
+ "scale": "major",
+ "say": {
+  "en": "bossa nova",
+  "da": "bossa nova",
+  "de": "bossa nova",
+  "nl": "bossa nova",
+  "es": "bossa nova",
+  "fr": "bossa nova",
+  "it": "bossa nova",
+  "pt": "bossa nova",
+  "ca": "bossa nova",
+  "gl": "bossa nova",
+  "eu": "bossa nova"
  }
 }

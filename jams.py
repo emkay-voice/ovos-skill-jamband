@@ -166,17 +166,21 @@ def _vlq(n: int) -> bytes:
 
 
 def midi_bytes(recording: dict, title: str = "") -> bytes:
-    """A type 0 Standard MIDI File of a saved jam: a bar is four beats at
-    the tempo it had, so the file plays as the jam did."""
+    """A type 0 Standard MIDI File of a saved jam: each bar as many beats as
+    its style counts (4, a waltz 3), at the tempo it had, so the file plays
+    as the jam did."""
     timed = []                                   # (tick, order, bytes)
-    tempo = None
+    tempo = meter = None
     tick0 = 0
-    for bar, bpm, events in render(recording):
+    for bar, bpm, events, beats in render(recording):
         beat = 60.0 / bpm
         if bpm != tempo:
             us = int(60_000_000 / bpm)
             timed.append((tick0, 0, b"\xff\x51\x03" + us.to_bytes(3, "big")))
             tempo = bpm
+        if beats != meter:                       # the time signature: beats/4
+            timed.append((tick0, 0, b"\xff\x58\x04" + bytes([beats, 2, 24, 8])))
+            meter = beats
         for e in events:
             kind = e[0]
             at = tick0 + int(round(e[1] / beat * PPQ))
@@ -189,13 +193,12 @@ def midi_bytes(recording: dict, title: str = "") -> bytes:
                 timed.append((at, 0, bytes([0xC0 | e[2], e[3] & 0x7F])))
             elif kind == "cc":
                 timed.append((at, 0, bytes([0xB0 | e[2], e[3] & 0x7F, e[4] & 0x7F])))
-        tick0 += 4 * PPQ
+        tick0 += beats * PPQ
     timed.sort(key=lambda x: (x[0], x[1]))
     track = bytearray()
     if title:
         t = title.encode("utf-8")[:120]
         track += _vlq(0) + b"\xff\x03" + _vlq(len(t)) + t
-    track += _vlq(0) + b"\xff\x58\x04\x04\x02\x18\x08"           # 4/4
     last = 0
     for tick, _, data in timed:
         track += _vlq(tick - last) + data

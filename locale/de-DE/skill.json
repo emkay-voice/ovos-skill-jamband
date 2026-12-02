@@ -6,13 +6,14 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Jamband",
-  "description": "Eine Band, die du mit der Stimme leitest: erst Schlagzeug, dann Bass, dann die ganze Band - Swing, Blues, Rock, Funk, Disco, Reggae, Bossa oder Tango. Gib ihr eine Melodie (summen, spielen, Noten sagen oder ein bekanntes Lied wählen), wünsch dir Soli und Breaks, lass Emkay mit dir eine Jam bauen - oder ganz allein eine machen. Speichere deine Jams und spiel sie wieder. Gespielt vom MIDI-Instrument des Geräts.",
+  "description": "Eine Band, die du mit der Stimme leitest: erst Schlagzeug, dann Bass, dann die ganze Band - Swing, Blues, Rock, Funk, Disco, Reggae, Bossa oder Tango. Sie spielt auch zum Tanzen: Walzer, Wiener Walzer, Polka, Cha-Cha-Cha, Salsa, Rumba, Country und Quadrille. Gib ihr eine Melodie (summen, spielen, Noten sagen oder ein bekanntes Lied wählen), wünsch dir Soli und Breaks, lass Emkay mit dir eine Jam bauen - oder ganz allein eine machen. Speichere deine Jams und spiel sie wieder. Gespielt vom MIDI-Instrument des Geräts.",
   "examples": [
     "lass uns jammen",
     "jam einen Blues in E",
     "Bass dazu",
     "ein Saxofon-Solo",
     "ein Reggae über Bruder Jakob",
+    "eine Polka über Bruder Jakob",
     "hier ist meine Melodie",
     "hilf mir eine Jam zu bauen",
     "überrasch mich",
@@ -23,7 +24,8 @@
     "Musik",
     "Jam",
     "Band",
-    "Spaß"
+    "Spaß",
+    "Tanz"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-jamband/main/icon.png"
 }

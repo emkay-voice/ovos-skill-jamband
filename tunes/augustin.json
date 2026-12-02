@@ -1,0 +1,16 @@
+{
+ "names": ["Ach du lieber Augustin", "O du lieber Augustin", "Oh du lieber Augustin", "Lieber Augustin", "Augustin"],
+ "key": "C",
+ "meter": 3,
+ "chords": ["I", "I", "V7", "I", "I", "I", "V7", "I"],
+ "notes": [
+  "G4:.75 A4:.25 G4 F4",
+  "E4 C4 C4",
+  "D4 G3 G3",
+  "E4 C4 C4",
+  "G4:.75 A4:.25 G4 F4",
+  "E4 C4 C4",
+  "D4 G3 G3",
+  "C4:3"
+ ]
+}

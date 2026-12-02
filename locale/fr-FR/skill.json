@@ -6,13 +6,14 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Jam band",
-  "description": "Un groupe que tu diriges à la voix : la batterie, puis la basse, puis tout le groupe - swing, blues, rock, funk, disco, reggae, bossa ou tango. Donne-lui une mélodie (fredonnée, jouée, les notes dites ou un air que tout le monde connaît), demande des solos et des breaks, laisse Emkay construire un bœuf avec toi - ou en faire un tout seul. Garde tes bœufs et rejoue-les. Joué par l'instrument MIDI de l'appareil.",
+  "description": "Un groupe que tu diriges à la voix : la batterie, puis la basse, puis tout le groupe - swing, blues, rock, funk, disco, reggae, bossa ou tango. Il joue aussi pour danser : valse, valse viennoise, polka, cha-cha-cha, salsa, rumba, country et quadrille. Donne-lui une mélodie (fredonnée, jouée, les notes dites ou un air que tout le monde connaît), demande des solos et des breaks, laisse Emkay construire un bœuf avec toi - ou en faire un tout seul. Garde tes bœufs et rejoue-les. Joué par l'instrument MIDI de l'appareil.",
   "examples": [
     "faisons un bœuf",
     "un blues en mi",
     "ajoute la basse",
     "un solo de saxo",
     "un reggae sur Frère Jacques",
+    "une polka sur Frère Jacques",
     "voici ma mélodie",
     "aide-moi à faire un bœuf",
     "surprends-moi",
@@ -23,7 +24,8 @@
     "musique",
     "jam",
     "groupe",
-    "amusant"
+    "amusant",
+    "danse"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-jamband/main/icon.png"
 }

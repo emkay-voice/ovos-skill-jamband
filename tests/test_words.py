@@ -47,3 +47,18 @@ def test_every_language_knows_every_part_and_style():
         for name in ("drums", "bass", "piano", "guitar", "organ", "strings", "brass", "sax", "bandoneon",
                      "everyone", "remove", "faster", "slower", "finish", "major", "minor", "swing", "tango"):
             assert w.voc.get(name), (d.name, name)
+
+
+def test_the_dances():
+    w = words("en-US")
+    assert w.style("a waltz please") == "waltz"
+    assert w.style("play a viennese waltz") == "viennese_waltz"       # not just a waltz
+    assert w.style("a cha-cha over Frère Jacques") == "chacha"
+    assert w.style("a cha cha cha") == "chacha"
+    assert w.style("some salsa") == "salsa" and w.style("a polka") == "polka"
+    assert w.style("country two step") == "country" and w.style("the lanciers") == "quadrille"
+    d = words("da-DK")
+    assert d.style("spil en wienervals") == "viennese_waltz" and d.style("en vals") == "waltz"
+    assert d.style("en kvadrille") == "quadrille"
+    assert words("de-DE").style("einen wiener walzer") == "viennese_waltz"
+    assert words("fr-FR").style("une valse viennoise") == "viennese_waltz"

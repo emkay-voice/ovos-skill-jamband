@@ -22,6 +22,10 @@ the whole orchestra. Emkay comments as it goes, then listens again.
 You can also say it all at once: "jam a funk in E minor with drums and
 bass", or "jam a blues at 100".
 
+It plays for dancing too: "a waltz", "a Viennese waltz", "a polka", "a
+cha-cha", "salsa", "a rumba", "country", "a quadrille" - in their own time
+(a waltz in 3/4, a polka in 2/4) and over any tune: "a waltz over Ode to Joy".
+
 ### Moments
 
 ```
@@ -51,6 +55,7 @@ put in time (the jam's tempo, or the one you hummed at).
 ```
 "jam a reggae over Frère Jacques"
 "a bossa over Ode to Joy"       "now Jingle Bells"
+"a polka over Frère Jacques"    "a waltz over Daisy Bell"
 "what tunes do you know?"
 ```
 
@@ -102,18 +107,26 @@ German H, B, Fis, Es) or as solfège (re, si bemol), with major and minor.
 
 ## The styles
 
-| Style | The groove | Key, tempo |
+| Style | The groove | Key, tempo, time |
 |---|---|---|
-| swing | ride cymbal, walking bass, Charleston piano, sax and brass punches | F, 140 |
-| blues | 12-bar shuffle, boogie bass, organ | E, 92 |
-| rock | eighth-note bass, power chords | A, 120 |
-| pop | I-V-vi-IV, piano on every beat | C, 104 |
-| funk | sixteenths, slap bass, muted guitar scratch, horn stabs | E minor, 104 |
-| disco | four on the floor, octave bass, strings | A minor, 120 |
-| reggae | one drop, the skank on 2 and 4, organ bubble | G, 76 |
-| bossa | rim-click pattern, nylon guitar, Rhodes | C, 128 |
-| tango | the bandoneon marking every beat, then the 3-3-2, the bass dragging into 3 | D minor, 112 |
-| march | the old gymnastics piano on the radio: oom on 1 and 3, the chord on 2 and 4, a little run into each round | C, 120 |
+| swing | ride cymbal, walking bass, Charleston piano, sax and brass punches | F, 140, 4/4 |
+| blues | 12-bar shuffle, boogie bass, organ | E, 92, 4/4 |
+| rock | eighth-note bass, power chords | A, 120, 4/4 |
+| pop | I-V-vi-IV, piano on every beat | C, 104, 4/4 |
+| funk | sixteenths, slap bass, muted guitar scratch, horn stabs | E minor, 104, 4/4 |
+| disco | four on the floor, octave bass, strings | A minor, 120, 4/4 |
+| reggae | one drop, the skank on 2 and 4, organ bubble | G, 76, 4/4 |
+| bossa | rim-click pattern, nylon guitar, Rhodes | C, 128, 4/4 |
+| tango | the bandoneon marking every beat, then the 3-3-2, the bass dragging into 3 | D minor, 112, 4/4 |
+| march | the old gymnastics piano on the radio: oom on 1 and 3, the chord on 2 and 4, a little run into each round | C, 120, 4/4 |
+| waltz | oom-pah-pah: the bass on 1, piano on 2 and 3, brushes; the strings carry the tune | F, 90, 3/4 |
+| Viennese waltz | the same, fast and turning, with a triangle and horns | D, 174, 3/4 |
+| polka | the tuba on 1 and 2, the accordion on the off-beats, a trumpet and a clarinet | B flat, 120, 2/4 |
+| cha-cha | cowbell, güiro and congas, the "cha-cha-cha" on 4-and-1 in the bass, a flute | A minor, 120, 4/4 |
+| salsa | the 3-2 son clave, the tumbao bass anticipating the next chord, piano montuno, trumpets | G, 180, 4/4 |
+| rumba | slow and soft: maracas, clave, bongos, nylon guitar | D minor, 104, 4/4 |
+| country | the two-step: train beat, the bass walking between root and fifth, steel guitar on 2 and 4, a fiddle | G, 168, 4/4 |
+| quadrille | the lanciers and the old ballroom figures: light 2/4, the strings and a flute, eight-bar phrases | D, 116, 2/4 |
 
 Every part has its own groove in every style: drums, bass, piano, guitar,
 organ, strings, brass, sax and bandoneon. "The whole band" brings in the
@@ -195,7 +208,10 @@ speaks the MIDI plugin turns it down as usual.
 | `ovos.jamband.background.status` | | as `start`, or `playing: false` |
 
 Bar *n* starts at `bar_start + n × beats_per_bar × 60 / tempo`, so a skill can
-put what it says on the beat. [ovos-skill-exercise-coach](https://github.com/emkay-voice/ovos-skill-exercise-coach)
+put what it says on the beat. `beats_per_bar` is the style's: 3 for the
+waltzes, 2 for the polka and the quadrille, else 4 - count "one, two, three"
+on the bar. [ovos-skill-dance-teacher](https://github.com/emkay-voice/ovos-skill-dance-teacher)
+dances to it. [ovos-skill-exercise-coach](https://github.com/emkay-voice/ovos-skill-exercise-coach)
 counts its exercises this way.
 
 ## Install
@@ -211,4 +227,4 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
 **Entertainment**
 
 ## Tags
-#music #jam #band #midi #melody #fun
+#music #jam #band #midi #melody #fun #dance

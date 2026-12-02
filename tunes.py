@@ -5,7 +5,8 @@ themes by composers who died long ago. A tune has its key (and, where the usual 
 differ from what fit_chords would pick, its chords as degrees), and its notes
 written as
 NOTE[:beats] ("E4", "D#5:.5", "r:1" a rest; a beat if no length), bars
-between "|" - four beats each, which the tests check. Its names are what
+between "|" - four beats each, or as many as its "meter" says (3 for a
+waltz, 2 for a polka), which the tests check. Its names are what
 people call it in the twelve languages; any of them finds it, in any
 language ("say" has the one to say, per language, when it isn't the first).
 A new file is a new tune.
@@ -49,8 +50,7 @@ TUNES = load_tunes()
 
 def songbook() -> dict:
     """ovos-skill-karaoke's songs, when it is installed: their melodies, to
-    jam over ("a tango over Hey Emkay"). Songs in 4/4 (or 2/4, 2/2) only;
-    the jam's bars are four beats."""
+    jam over ("a tango over Hey Emkay"). Songs in 4/4, 2/4, 2/2 or 3/4."""
     if _SONGBOOK:
         return _SONGBOOK[0]
     found = {}
@@ -85,10 +85,14 @@ def _from_kar(path: Path) -> dict | None:
     mid = s.midi
     if s.melody_track is None:
         return None
+    meter = 4
     for track in mid.tracks:
         for m in track:
-            if m.type == "time_signature" and (m.numerator * 4 // m.denominator) not in (2, 4):
-                return None
+            if m.type == "time_signature":
+                if (m.numerator, m.denominator) == (3, 4):
+                    meter = 3
+                elif (m.numerator * 4 // m.denominator) not in (2, 4) or m.numerator * 4 % m.denominator:
+                    return None
     tpb = mid.ticks_per_beat
     on, notes, tick = {}, [], 0
     for m in mid.tracks[s.melody_track]:
@@ -101,12 +105,15 @@ def _from_kar(path: Path) -> dict | None:
     if len(notes) < 4:
         return None
     notes.sort()
-    first_bar = int(notes[0][0] // 4)
-    notes = [(b - 4 * first_bar, p, d) for b, p, d in notes if b - 4 * first_bar < 4 * LONGEST]
+    first_bar = int(notes[0][0] // meter)
+    notes = [(b - meter * first_bar, p, d) for b, p, d in notes if b - meter * first_bar < meter * LONGEST]
     title = s.title or path.stem.replace("_", " ").title()
     names = [title, path.stem.replace("_", " ")]
     key = M.key_of(notes)
-    return {"names": names, "key": key.name, "melody": notes, "songbook": True}
+    out = {"names": names, "key": key.name, "melody": notes, "songbook": True}
+    if meter != 4:
+        out["meter"] = meter
+    return out
 
 
 def normal(text: str) -> str:
@@ -139,19 +146,25 @@ def melody(tune_id: str) -> Melody:
     return melody_of(every()[tune_id])
 
 
+def meter_of(t: dict) -> int:
+    """Beats a bar: 4, or the tune's "meter" (3 for a waltz, 2 for a polka)."""
+    return int(t.get("meter") or 4)
+
+
 def melody_of(t: dict) -> Melody:
     """The melody of a tune given as a dict (as a tune file holds it)."""
+    m = meter_of(t)
     if "melody" in t:                                   # from the songbook: (beat, pitch, beats)
         notes = [(b, p, d * 0.95) for b, p, d in t["melody"]]
         end = max(b + d for b, _, d in t["melody"])
-        return Melody(notes, max(1, min(LONGEST, -(-int(end) // 4))))
+        return Melody(notes, max(1, min(LONGEST, -(-int(end) // m))), m)
     notes, beat = [], 0.0
     for bar in bars(t["notes"]):
         for p, d in bar:
             if p is not None:
                 notes.append((beat, p, d * 0.95))
             beat += d
-    return Melody(notes, max(1, round(beat / 4)))
+    return Melody(notes, max(1, round(beat / m)), m)
 
 
 def every() -> dict:
@@ -171,15 +184,17 @@ def key_of(t: dict) -> Key:
 
 def checked(t) -> dict | None:
     """A tune another skill brings (as a tune file holds it), if it is one
-    that plays: its bars add up to four beats, its notes and chords are
-    known. None if not."""
+    that plays: its bars add up to its meter (four beats, or "meter": 3 or
+    2), its notes and chords are known. None if not."""
     from .music import DEGREES
     try:
         t = dict(t)
         if isinstance(t.get("notes"), list):
             t["notes"] = " | ".join(t["notes"])
+        if meter_of(t) not in (2, 3, 4):
+            return None
         for row in bars(t["notes"]):
-            if abs(sum(d for _, d in row) - 4) > 1e-6:
+            if abs(sum(d for _, d in row) - meter_of(t)) > 1e-6:
                 return None
         key_of(t)
         chords = t.get("chords")
