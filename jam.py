@@ -170,6 +170,7 @@ class Jam:
         self._thread = None
         self._ticking = False              # by timer instead (a browser)
         self._wake = threading.Event()
+        self.changed_at = None             # (bar, its start) of the last change: a new tempo begins there
 
     # ------------------------------------------------------------ timing
     @property
@@ -388,6 +389,8 @@ class Jam:
             self._resend()
             self._apply(what, args or {})
             self.log.append({"bar": self.bar, "do": what, "args": args or {}})
+            # where the new time begins: this bar, at this wall time (None before it starts)
+            self.changed_at = (self.bar, self.bar_start)
             if self._ticking:          # no thread to wake: send the bar taken back now
                 self._step()
 

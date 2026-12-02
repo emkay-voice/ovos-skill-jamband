@@ -205,12 +205,14 @@ speaks the MIDI plugin turns it down as usual.
 | `ovos.jamband.background.start` | `style`, `tempo`, `parts` (default: the style's band), `volume` (0–1, default 0.45); optionally `tune` (a tune of the library, or `any` for one at random – the band plays its melody, so the music differs each time within the style), `not` (tunes to leave out), `own` (tunes the skill brings itself, as a tune file holds them, each with an `id`: `tune` may name one, and `any` picks among them too – a workout's own themes), `intro` (bars of lead-in before the top: the chords' last bars, no melody yet; the band builds up in it, the parts coming in one after another in the order given, all by the top, unless `build` is `false`), `lang` (to name the tune in), `steady` (`true`: not turned down while OVOS speaks – needs ovos-phal-plugin-midi 0.3.0a3) | `ok`, and the beat grid: `bar_start` (the wall time, `time.time()`, at which bar 0 starts), `top_start` (when the intro is over), `tempo`, `beats_per_bar` – plus `style`, `key`, `parts`, `tune`, `title` (its name in `lang`), `for`. Or `error`: `busy` (a jam is playing) or `no_midi` |
 | `ovos.jamband.background.stop` | `finish` (default true: a last chord on the next bar line) | `ok` |
 | `ovos.jamband.background.volume` | `volume` (0–1) | as `status`, with `volume` |
+| `ovos.jamband.background.tempo` | `tempo` | faster or slower from the next bar line, without a stop: as `status` – the new grid – with `change_bar` and `change_start`, the bar the new tempo begins on and when |
 | `ovos.jamband.background.status` | | as `start`, or `playing: false` |
 
 Bar *n* starts at `bar_start + n × beats_per_bar × 60 / tempo`, so a skill can
 put what it says on the beat. `beats_per_bar` is the style's: 3 for the
 waltzes, 2 for the polka and the quadrille, else 4 - count "one, two, three"
-on the bar. [ovos-skill-dance-teacher](https://github.com/emkay-voice/ovos-skill-dance-teacher)
+on the bar. After a tempo change that holds from `change_bar` on (`bar_start` is
+moved so it does). [ovos-skill-dance-teacher](https://github.com/emkay-voice/ovos-skill-dance-teacher)
 dances to it. [ovos-skill-exercise-coach](https://github.com/emkay-voice/ovos-skill-exercise-coach)
 counts its exercises this way.
 

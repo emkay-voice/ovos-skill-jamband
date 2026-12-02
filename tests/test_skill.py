@@ -178,7 +178,8 @@ def _ask(skill, msg_type, data=None):
     getattr(skill, {"ovos.jamband.background.start": "handle_background_start",
                     "ovos.jamband.background.stop": "handle_background_stop",
                     "ovos.jamband.background.status": "handle_background_status",
-                    "ovos.jamband.background.volume": "handle_background_volume"}[msg_type])(
+                    "ovos.jamband.background.volume": "handle_background_volume",
+                    "ovos.jamband.background.tempo": "handle_background_tempo"}[msg_type])(
         Message(msg_type, data or {}, {"skill_id": "ovos-skill-exercise-coach.test"}))
     return [c[0][0] for c in skill.bus.emit.call_args_list if c[0][0].msg_type == msg_type + ".response"][-1].data
 
@@ -227,6 +228,23 @@ def test_background_volume(skill):
     skill.bus.emit.reset_mock()
     answer = _ask(skill, "ovos.jamband.background.volume", {"volume": 0.8})
     assert answer["ok"] and answer["volume"] == 0.8
+    _ask(skill, "ovos.jamband.background.stop", {"finish": False})
+
+
+def test_background_tempo_changes_on_the_next_bar(skill):
+    assert not _ask(skill, "ovos.jamband.background.tempo", {"tempo": 100})["ok"]
+    first = _ask(skill, "ovos.jamband.background.start", {"style": "waltz", "tempo": 90})
+    time.sleep(0.3)
+    answer = _ask(skill, "ovos.jamband.background.tempo", {"tempo": 120})
+    assert answer["ok"] and answer["tempo"] == 120 and answer["beats_per_bar"] == 3
+    bar_s = 3 * 60 / 120
+    # the grid holds from the change on: the change bar starts where the formula says
+    assert answer["change_start"] == pytest.approx(answer["bar_start"] + answer["change_bar"] * bar_s)
+    assert answer["change_start"] >= first["bar_start"]
+    assert _ask(skill, "ovos.jamband.background.status")["bar_start"] == pytest.approx(answer["bar_start"])
+    assert skill.background["jam"].state.tempo == 120
+    assert _ask(skill, "ovos.jamband.background.tempo", {"tempo": "fast"})["error"] == "tempo"
+    _ask(skill, "ovos.jamband.background.stop", {"finish": False})
 
 
 def test_background_plays_a_tune_with_an_intro(skill):
@@ -296,6 +314,7 @@ def test_background_in_three(skill):
     answer = _ask(skill, "ovos.jamband.background.start", {"style": "waltz", "tempo": 90})
     assert answer["ok"] and answer["beats_per_bar"] == 3 and answer["style"] == "waltz"
     assert _ask(skill, "ovos.jamband.background.status")["beats_per_bar"] == 3
+    _ask(skill, "ovos.jamband.background.stop", {"finish": False})
 
 
 def test_a_dance_style_is_named_in_the_language(skill, monkeypatch):

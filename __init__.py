@@ -99,7 +99,8 @@ class JamBandSkill(ConversationalSkill):
                                   ("ovos.jamband.background.start", self.handle_background_start),
                                   ("ovos.jamband.background.stop", self.handle_background_stop),
                                   ("ovos.jamband.background.status", self.handle_background_status),
-                                  ("ovos.jamband.background.volume", self.handle_background_volume)):
+                                  ("ovos.jamband.background.volume", self.handle_background_volume),
+                                  ("ovos.jamband.background.tempo", self.handle_background_tempo)):
             self.add_event(msg_type, handler)
 
     def words(self) -> Words:
@@ -436,6 +437,28 @@ class JamBandSkill(ConversationalSkill):
             return
         self._volume(bg["jam"].source, volume, bg.get("send"))
         self.bus.emit(message.response({**self._background_info(), "volume": volume}))
+
+    def handle_background_tempo(self, message):
+        """Data: tempo. Faster or slower from the next bar line, without a
+        stop (practising a dance: slow, then a little faster each time).
+        Answer: as status - the new beat grid, where bar n (from the change
+        on) starts at bar_start + n x beats_per_bar x 60 / tempo - with
+        change_bar and change_start: the bar the new tempo begins on, and
+        when (wall time)."""
+        bg = self.background
+        if not bg or not bg["jam"].running:
+            self.bus.emit(message.response({"ok": False, "playing": False}))
+            return
+        try:
+            tempo = int(min(220, max(40, float((message.data or {}).get("tempo")))))
+        except (TypeError, ValueError):
+            self.bus.emit(message.response({"ok": False, "error": "tempo"}))
+            return
+        jam = bg["jam"]
+        jam.change(tempo=tempo)
+        with jam.lock:
+            bar, start = jam.changed_at or (jam.bar, jam.bar_start)
+        self.bus.emit(message.response({**self._background_info(), "change_bar": bar, "change_start": start}))
 
     def handle_background_status(self, message):
         self.bus.emit(message.response(self._background_info()))
