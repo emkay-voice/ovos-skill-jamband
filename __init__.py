@@ -56,7 +56,7 @@ from . import melody as M
 from . import screen
 from . import tunes as T
 from .compose import LEADS, chords_for, compose
-from .jam import Jam, State
+from .jam import LEAD_CHANNEL, Jam, State
 from .jams import Jams
 from .listen import Listen
 from .styles import CHANNEL, DEFAULT, PARTS, STYLES
@@ -333,9 +333,20 @@ class JamBandSkill(ConversationalSkill):
     # that skill, not to the band - and it gives way when you start a jam.
     def handle_background_start(self, message):
         """Data: style, tempo, parts (default: the style's band), volume
-        (0-1). Answer: ok, and the beat grid - bar_start (wall time,
-        time.time(), when the first bar starts), tempo, beats_per_bar - or
-        error: "busy" (a jam is playing) or "no_midi"."""
+        (0-1), and optionally:
+
+        - tune: a tune of the library, or "any" for one picked at random -
+          then the band plays its melody, so the music differs each time
+          within the style; "not": tunes to leave out (the last ones)
+        - intro: bars the band plays before the top (the tune's last
+          chords, leading in; no melody yet)
+        - steady: true - the MIDI plugin does not turn this music down
+          while OVOS speaks (it is quiet already, and the counting goes on)
+
+        Answer: ok, and the beat grid - bar_start (wall time, time.time(),
+        when the first bar starts), tempo, beats_per_bar, top_start (when
+        the intro is over), tune - or error: "busy" (a jam is playing) or
+        "no_midi"."""
         d = message.data or {}
         if self.jam and self.jam.running:
             self.bus.emit(message.response({"ok": False, "error": "busy"}))
@@ -355,14 +366,34 @@ class JamBandSkill(ConversationalSkill):
         except (TypeError, ValueError):
             volume = BACKGROUND_VOLUME
         who = str(d.get("source") or (message.context or {}).get("skill_id") or "")
+        try:
+            intro = max(0, min(8, int(d.get("intro") or 0)))
+        except (TypeError, ValueError):
+            intro = 0
+        steady = bool(d.get("steady"))
         self._stop_background()
         latency = float(band.get("latency", 0.3))
         state = State(style=style, key=style.key, tempo=tempo, parts=parts, tempo_chosen=True)
-        jam = Jam(self._send, f"{self.skill_id}.background", latency, state=state)
+        tune = self._background_tune(d.get("tune"), d.get("not") or [])
+        if tune:
+            state.key = T.key(tune)
+            state.key_chosen = True
+            state.melody = T.melody(tune)
+            state.chords = chords_for(tune, state.melody, state.key, style.name)
+            state.lead = LEADS.get(style.name, "piano")
+        send = self._send
+        if steady:       # not turned down while OVOS speaks (ovos-phal-plugin-midi 0.3.0a3)
+            def send(msg_type, data, _send=self._send):
+                _send(msg_type, {**data, "duck": False} if msg_type == "ovos.midi.events" else data)
+        jam = Jam(send, f"{self.skill_id}.background", latency, state=state)
         jam.bar_start = time.time() + latency + 0.5        # the grid is known before it starts
-        self._volume(jam.source, volume)
+        if intro:
+            # the last bars of the chords lead in; the top (and the melody) after them
+            jam.top = intro
+            jam.quiet_until = intro
+        self._volume(jam.source, volume, send)
         with self._lock:
-            self.background = {"jam": jam, "for": who}
+            self.background = {"jam": jam, "for": who, "intro": intro, "tune": tune or "", "send": send}
         jam.start()
         self.bus.emit(message.response(self._background_info()))
 
@@ -382,7 +413,7 @@ class JamBandSkill(ConversationalSkill):
         except (TypeError, ValueError):
             self.bus.emit(message.response({"ok": False, "error": "volume"}))
             return
-        self._volume(bg["jam"].source, volume)
+        self._volume(bg["jam"].source, volume, bg.get("send"))
         self.bus.emit(message.response({**self._background_info(), "volume": volume}))
 
     def handle_background_status(self, message):
@@ -397,8 +428,9 @@ class JamBandSkill(ConversationalSkill):
             # the grid: bar `jam.bar` starts at jam.bar_start, so bar 0 started this long before
             first = jam.bar_start - jam.bar * jam.bar_seconds
         return {"ok": True, "playing": True, "for": bg["for"], "bar_start": first,
+                "top_start": first + bg.get("intro", 0) * jam.bar_seconds,
                 "tempo": jam.state.tempo, "beats_per_bar": 4, "style": jam.state.style.name,
-                "key": jam.state.key.name, "parts": list(jam.state.parts)}
+                "key": jam.state.key.name, "parts": list(jam.state.parts), "tune": bg.get("tune", "")}
 
     def _stop_background(self, finish: bool = False) -> bool:
         with self._lock:
@@ -413,14 +445,29 @@ class JamBandSkill(ConversationalSkill):
             jam.stop()
             after = 0.2
         # back to full volume for whatever plays next
-        t = threading.Timer(after, self._volume, (jam.source, 100 / 127))
+        t = threading.Timer(after, self._volume, (jam.source, 100 / 127, bg.get("send")))
         t.daemon = True
         t.start()
         return True
 
-    def _volume(self, source: str, volume: float):
-        events = [["cc", 0, ch, 7, round(127 * volume)] for ch in sorted(set(CHANNEL.values()))]
-        self._send("ovos.midi.events", {"source": source, "at": time.time(), "events": events})
+    def _volume(self, source: str, volume: float, send=None):
+        channels = sorted(set(CHANNEL.values()) | {LEAD_CHANNEL})       # the melody too
+        events = [["cc", 0, ch, 7, round(127 * volume)] for ch in channels]
+        (send or self._send)("ovos.midi.events", {"source": source, "at": time.time(), "events": events})
+
+    @staticmethod
+    def _background_tune(asked, avoid) -> str | None:
+        """The tune a background plays: one of the library's (free to use),
+        by its id, or any but those in `avoid`; None for none."""
+        if not asked:
+            return None
+        library = sorted(T.TUNES)
+        if asked in library:
+            return asked
+        if asked != "any":
+            return None
+        choices = [t for t in library if t not in set(avoid)] or library
+        return random.choice(choices)
 
     # ------------------------------------------------------------ questions
     def _ask(self, what: str, dialog: str, data: dict | None = None, **more):

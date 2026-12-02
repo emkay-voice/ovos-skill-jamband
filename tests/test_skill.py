@@ -5,6 +5,7 @@ import pytest
 from ovos_bus_client.message import Message
 
 import ovos_skill_jamband as sk
+from ovos_skill_jamband import tunes as T
 
 from conftest import ROOT
 
@@ -226,3 +227,30 @@ def test_background_volume(skill):
     skill.bus.emit.reset_mock()
     answer = _ask(skill, "ovos.jamband.background.volume", {"volume": 0.8})
     assert answer["ok"] and answer["volume"] == 0.8
+
+
+def test_background_plays_a_tune_with_an_intro(skill):
+    """Music that differs each time within its style: a tune of the
+    library, led in by its last chords; steady under the speech."""
+    answer = _ask(skill, "ovos.jamband.background.start",
+                  {"style": "march", "tempo": 120, "tune": "any", "not": ["saints"], "intro": 2, "steady": True})
+    jam = skill.background["jam"]
+    assert answer["tune"] in T.TUNES and answer["tune"] != "saints"
+    assert jam.state.melody is not None and jam.state.chords and jam.state.lead == "piano"
+    assert answer["top_start"] == pytest.approx(answer["bar_start"] + 2 * 2.0)
+    # the intro is the chords' last bars, without the melody; the top comes after
+    plen = len(jam.state.progression())
+    assert jam.position(0) == plen - 2 and jam.position(2) == 0 and jam.quiet_until == 2
+    time.sleep(0.2)
+    events = sent(skill, "ovos.midi.events")
+    played = [e for e in events if any(ev[0] == "note" for ev in e["events"])]
+    assert played and all(e.get("duck") is False for e in played)
+    # the melody's channel gets the volume too
+    assert any(ev[:4] == ["cc", 0, 10, 7] for e in events for ev in e["events"])
+    _ask(skill, "ovos.jamband.background.stop", {"finish": False})
+
+
+def test_background_tune_by_name_or_none(skill):
+    assert skill._background_tune("saints", []) == "saints"
+    assert skill._background_tune("nope", []) is None and skill._background_tune(None, []) is None
+    assert skill._background_tune("any", sorted(T.TUNES)[1:]) == sorted(T.TUNES)[0]
