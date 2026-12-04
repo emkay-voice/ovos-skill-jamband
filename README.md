@@ -239,3 +239,7 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Tags
 #music #jam #band #midi #melody #fun #dance
+
+## License
+
+Apache-2.0. Made by [emkay-voice](https://github.com/emkay-voice), maintained by Andreas Lorensen.
