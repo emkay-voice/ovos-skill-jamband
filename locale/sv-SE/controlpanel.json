@@ -1,0 +1,13 @@
+{
+ "jamband.title": "Jamband",
+ "nav.group.music": "Musik",
+ "jamband.intro": "De jams du har sparat, och de som följer med skillen. Spela en på enheten, ge den ett annat namn, ta med den till ett annat program som MIDI-fil, eller radera den.",
+ "jamband.playing": "Spelar nu: {playing}",
+ "jamband.mine.title": "Dina jams",
+ "jamband.skill.title": "Jams som följer med skillen",
+ "jamband.ask": "Säg \"nu jammar vi\" för att starta ett nytt, eller \"överraska mig\" för ett som Emkay hittar på.",
+ "jamband.meta": "{style} i {key} · {tempo} bpm · {bars} takter",
+ "jamband.midi": "Hämta MIDI",
+ "jamband.sure": "Radera det här jammet från enheten?",
+ "jamband.none": "Inga sparade jams än. Säg ja när du blir tillfrågad om jammet ska sparas."
+}

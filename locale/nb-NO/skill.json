@@ -1,0 +1,30 @@
+{
+  "skill_id": "ovos-skill-jamband.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-jamband",
+  "package_name": "ovos-skill-jamband",
+  "pip_spec": "ovos-skill-jamband",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "name": "Jamband",
+  "description": "Et band du dirigerer med stemmen: be om trommer, så bass, så hele bandet - i swing, blues, rock, funk, disco, reggae, bossa eller tango. Det spiller også til dans: vals, wienervals, polka, cha-cha-cha, salsa, rumba, country og kadrilje. Gi det en melodi (nynn den, spill den, si tonene, eller velg en melodi alle kan), be om soloer og breaks, la Emkay bygge en jam med deg - eller lage en helt selv. Lagre jammene dine og spill dem igjen. Spilt av enhetens MIDI-instrument.",
+  "examples": [
+    "la oss jamme",
+    "jam en blues i e",
+    "legg til bassen",
+    "en solo på saks",
+    "en reggae over Fader Jakob",
+    "her er melodien min",
+    "hjelp meg å lage en jam",
+    "overrask meg",
+    "spill jammen min Fredagsblues",
+    "la oss slutte"
+  ],
+  "tags": [
+    "music",
+    "jam",
+    "band",
+    "fun",
+    "dance"
+  ],
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-jamband/main/icon.png"
+}

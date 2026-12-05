@@ -94,8 +94,8 @@ def test_can_converse_only_for_the_band(skill):
 
 def test_locales_match():
     langs = sorted(p.name for p in (ROOT / "locale").iterdir())
-    assert langs == ["ca-ES", "da-DK", "de-DE", "en-US", "es-ES", "eu-ES", "fr-FR", "gl-ES", "it-IT", "nl-NL",
-                     "pt-BR", "pt-PT"]
+    assert langs == ["ca-ES", "da-DK", "de-DE", "en-US", "es-ES", "eu-ES", "fr-FR", "gl-ES", "it-IT", "nb-NO",
+                     "nl-NL", "pt-BR", "pt-PT", "sv-SE"]
     files = {p.name for p in (ROOT / "locale" / "en-US").iterdir()}
     for lang in langs:
         assert {p.name for p in (ROOT / "locale" / lang).iterdir()} == files, lang
@@ -170,6 +170,16 @@ def test_in_danish(skill, monkeypatch):
     assert say(skill, "tonerne er a c e a") and said(skill)[-1] == "got_melody"
     assert say(skill, "melodien på trompeter") and skill.jam.state.lead == "brass"
     assert say(skill, "gem det som fredagsreggae") and said(skill)[-1] == "saved"
+
+
+def test_in_swedish(skill, monkeypatch):
+    monkeypatch.setattr(sk.JamBandSkill, "lang", "sv-SE", raising=False)
+    skill.handle_jam(MagicMock(data={"utterance": "nu jammar vi en reggae över broder jakob"}))
+    assert said(skill)[-1] == "tune" and skill.jam.state.style.name == "reggae" and skill.jam.state.melody
+    assert say(skill, "ett solo på gitarr") and skill.jam.solo["part"] == "guitar"
+    assert say(skill, "från början") and said(skill)[-1] == "top"
+    assert say(skill, "tonerna är a c e a") and said(skill)[-1] == "got_melody"
+    assert say(skill, "melodin på trumpeter") and skill.jam.state.lead == "brass"
 
 
 # ------------------------------------------------------------ background music for other skills

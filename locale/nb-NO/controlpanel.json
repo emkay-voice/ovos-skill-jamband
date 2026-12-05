@@ -1,0 +1,13 @@
+{
+ "jamband.title": "Jamband",
+ "nav.group.music": "Musikk",
+ "jamband.intro": "Jammene du har lagret, og de som følger med skillen. Spill en på enheten, gi den et annet navn, ta den med til et annet program som MIDI-fil, eller slett den.",
+ "jamband.playing": "Spiller nå: {playing}",
+ "jamband.mine.title": "Jammene dine",
+ "jamband.skill.title": "Jammer som følger med skillen",
+ "jamband.ask": "Si \"la oss jamme\" for å starte en ny, eller \"overrask meg\" for en som Emkay finner på.",
+ "jamband.meta": "{style} i {key} · {tempo} bpm · {bars} takter",
+ "jamband.midi": "Last ned MIDI",
+ "jamband.sure": "Slette denne jammen fra enheten?",
+ "jamband.none": "Ingen lagrede jammer ennå. Si ja når du blir spurt om jammen skal lagres."
+}

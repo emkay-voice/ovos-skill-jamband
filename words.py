@@ -2,10 +2,10 @@
 
 The words are the locale's .voc files (drums.voc, swing.voc, faster.voc
 ...), so every language has its own. Keys are read from note names: letters
-(D, F#, Bb; and German/Danish H, B, Fis, Es) or solfège (re, fa#, si
-bemol), with major/minor ("D minor", "d-mol", "re menor"). A bare letter
-counts as a key only after "in" (i, en, em ...) or before major/minor, so
-"play a blues" is not in A.
+(D, F#, Bb; and German/Danish H, B, Fis, Es; Swedish/Norwegian Fiss, Ess) or
+solfège (re, fa#, si bemol), with major/minor ("D minor", "d-mol", "re
+menor"). A bare letter counts as a key only after "in" (i, en, em ...) or
+before major/minor, so "play a blues" is not in A.
 """
 from __future__ import annotations
 
@@ -20,7 +20,9 @@ SOLFEGE = {"do": 0, "re": 2, "ré": 2, "mi": 4, "fa": 5, "sol": 7, "la": 9, "si"
 #: German/Danish/Dutch: B is B flat, H is B; -is sharp, -es/-s flat
 GERMANIC = {"b": 10, "h": 11, "cis": 1, "dis": 3, "fis": 6, "gis": 8, "ais": 10,
             "des": 1, "es": 3, "ges": 6, "as": 8, "bes": 10, "ces": 11}
-SHARP = ("#", "♯", "sharp", "kryds", "sostenido", "dièse", "diese", "diesis", "sustenido", "sostingut", "kreuz")
+#: Swedish/Norwegian spell them -iss and -ess: ciss, fiss, ess, ass
+NORDIC = {"ciss": 1, "diss": 3, "fiss": 6, "giss": 8, "aiss": 10, "dess": 1, "ess": 3, "gess": 6, "ass": 8, "cess": 11}
+SHARP = ("#", "♯", "sharp", "kryds", "sostenido", "dièse", "diese", "diesis", "sustenido", "sostingut", "kreuz", "kryss")
 FLAT = ("♭", "flat", "bemol", "bémol", "bemolle", "bemolle")
 #: words before a key: "in D", "i d-mol", "en re menor"
 KEY_PREPOSITIONS = {"in", "i", "en", "em"}
@@ -37,6 +39,8 @@ SPOKEN = {
     "ca": ["do", "do sostingut", "re", "mi bemoll", "mi", "fa", "fa sostingut", "sol", "la bemoll", "la", "si bemoll", "si"],
     "gl": ["do", "do sostido", "re", "mi bemol", "mi", "fa", "fa sostido", "sol", "la bemol", "la", "si bemol", "si"],
     "eu": ["do", "do diesa", "re", "mi bemol", "mi", "fa", "fa diesa", "sol", "la bemol", "la", "si bemol", "si"],
+    "sv": ["c", "ciss", "d", "ess", "e", "f", "fiss", "g", "ass", "a", "b", "h"],
+    "nb": ["c", "ciss", "d", "ess", "e", "f", "fiss", "g", "ass", "a", "b", "h"],
 }
 
 #: how speech recognition writes a spoken letter name
@@ -44,6 +48,8 @@ SPELLED = {
     "en": {"see": "c", "sea": "c", "cee": "c", "dee": "d", "ee": "e", "eff": "f", "gee": "g", "jee": "g",
            "ay": "a", "bee": "b", "be": "b"},
     "da": {"se": "c", "ce": "c", "de": "d", "ef": "f", "ge": "g", "hå": "h", "be": "b"},
+    "sv": {"se": "c", "ce": "c", "de": "d", "ef": "f", "ge": "g", "hå": "h", "be": "b"},
+    "nb": {"se": "c", "ce": "c", "de": "d", "ef": "f", "ge": "g", "hå": "h", "be": "b"},
     "de": {"ce": "c", "de": "d", "ef": "f", "ge": "g", "ha": "h", "be": "b"},
     "nl": {"see": "c", "cee": "c", "dee": "d", "ef": "f", "gee": "g", "bee": "b"},
 }
@@ -160,11 +166,13 @@ def normal(text: str) -> str:
 
 def note(tok: str, rest: str, lang: str):
     """(pitch class, how many following words it used) for a note name, else (None, 0)."""
-    germanic = lang in ("da", "de", "nl")
+    germanic = lang in ("da", "de", "nl", "sv", "nb")
     t = tok.rstrip(".,!?")
     pc = None
     if germanic and t in GERMANIC:
         pc = GERMANIC[t]
+    elif lang in ("sv", "nb") and t in NORDIC:
+        pc = NORDIC[t]
     elif t in SOLFEGE:
         pc = SOLFEGE[t]
     elif t[:1] in LETTERS and (len(t) == 1 or t[1:] in ("#", "♯", "b", "♭")):

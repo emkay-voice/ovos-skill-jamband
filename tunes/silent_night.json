@@ -14,10 +14,10 @@
   "Nit de pau",
   "Noite de paz",
   "Gau santua"
- ],
+ , "Stilla natt"],
  "key": "C",
  "meter": 3,
- "say": {
+ "say": {"sv": "Stilla natt", "nb": "Glade jul", 
   "da": "Glade jul",
   "de": "Stille Nacht",
   "nl": "Stille nacht",

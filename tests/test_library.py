@@ -11,7 +11,7 @@ from ovos_skill_jamband.styles import BASSES, CHANNEL, STYLES
 
 from conftest import ROOT
 
-LANGS = ["en", "da", "de", "nl", "es", "fr", "it", "pt", "ca", "gl", "eu"]
+LANGS = ["en", "da", "de", "nl", "es", "fr", "it", "pt", "ca", "gl", "eu", "sv", "nb"]
 
 
 @pytest.mark.parametrize("tid", sorted(T.TUNES))
@@ -33,6 +33,7 @@ def test_every_tune_adds_up(tid):
 def test_a_name_finds_its_tune_in_any_language():
     assert T.find("jam a reggae over Frère Jacques") == "frere_jacques"
     assert T.find("spil mester jakob som tango") == "frere_jacques"
+    assert T.find("spela broder jakob som tango") == "frere_jacques"
     assert T.find("une bossa sur l'hymne à la joie") == "ode_to_joy"
     assert T.find("the weather tomorrow") is None
 
