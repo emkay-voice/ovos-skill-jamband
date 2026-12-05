@@ -1,7 +1,7 @@
 {
- "names": ["Frère Jacques", "Brother John", "Are you sleeping", "Mester Jakob", "Bruder Jakob", "Vader Jacob", "Martinillo", "Fra Martino", "Frei João", "Frare Jaume", "Irmán Xacobe", "Anaia Jakobe"],
+ "names": ["Frère Jacques", "Brother John", "Are you sleeping", "Mester Jakob", "Bruder Jakob", "Vader Jacob", "Martinillo", "Fra Martino", "Frei João", "Frare Jaume", "Irmán Xacobe", "Anaia Jakobe", "Broder Jakob", "Fader Jakob"],
  "key": "C",
- "say": {"da": "Mester Jakob", "de": "Bruder Jakob", "nl": "Vader Jacob", "es": "Martinillo", "it": "Fra Martino", "pt": "Frei João", "ca": "Frare Jaume", "gl": "Irmán Xacobe", "eu": "Anaia Jakobe"},
+ "say": {"sv": "Broder Jakob", "nb": "Fader Jakob", "da": "Mester Jakob", "de": "Bruder Jakob", "nl": "Vader Jacob", "es": "Martinillo", "it": "Fra Martino", "pt": "Frei João", "ca": "Frare Jaume", "gl": "Irmán Xacobe", "eu": "Anaia Jakobe"},
  "notes": [
   "C4 D4 E4 C4",
   "C4 D4 E4 C4",

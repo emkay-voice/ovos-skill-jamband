@@ -26,7 +26,7 @@ def test_the_page_names_files_that_exist_and_its_own_messages():
 def test_the_page_speaks_every_language():
     files = {p.parent.name: json.loads(p.read_text(encoding="utf-8"))
              for p in (ROOT / "locale").glob("*/controlpanel.json")}
-    assert {f.split("-")[0] for f in files} == {"ca", "da", "de", "en", "es", "eu", "fr", "gl", "it", "nl", "pt"}
+    assert {f.split("-")[0] for f in files} == {"ca", "da", "de", "en", "es", "eu", "fr", "gl", "it", "nb", "nl", "pt", "sv"}
     keys = set(files["en-US"])
     for lang, table in files.items():
         assert set(table) == keys, lang

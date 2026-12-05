@@ -1,8 +1,8 @@
 {
- "names": ["Jingle Bells", "Bjældeklang", "Bjælde klang", "Jingle Bells Rock", "Ein kleiner weißer Schneemann", "Klingende bellen", "Cascabel", "Vive le vent", "Din don dan", "Bate o sino", "Ding dong ding", "Kanpai hotsak"],
+ "names": ["Jingle Bells", "Bjældeklang", "Bjælde klang", "Jingle Bells Rock", "Ein kleiner weißer Schneemann", "Klingende bellen", "Cascabel", "Vive le vent", "Din don dan", "Bate o sino", "Ding dong ding", "Kanpai hotsak", "Bjällerklang", "Bjelleklang"],
  "key": "C",
  "chords": ["I", "I", "I", "I", "IV", "I", "II7", "V7"],
- "say": {"da": "Jingle Bells", "es": "Cascabel", "fr": "Vive le vent", "pt": "Bate o sino"},
+ "say": {"sv": "Bjällerklang", "nb": "Bjelleklang", "da": "Jingle Bells", "es": "Cascabel", "fr": "Vive le vent", "pt": "Bate o sino"},
  "notes": [
   "E4 E4 E4:2",
   "E4 E4 E4:2",

@@ -11,7 +11,9 @@
   "pt": "Blues do café",
   "ca": "Blues del cafè",
   "gl": "Blues do café",
-  "eu": "Kafe bluesa"
+  "eu": "Kafe bluesa",
+  "sv": "Kaffeblues",
+  "nb": "Kaffeblues"
  },
  "first": {
   "style": "blues",

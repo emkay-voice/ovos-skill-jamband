@@ -106,9 +106,10 @@ come with the skill: Coffee blues, Emkay's Swing, Kitchen tango, Funky Mozart
 and Reggae Jacques.
 
 It speaks every language Emkay does: English, Danish, German, Spanish,
-French, Italian, Dutch, Portuguese (Portugal and Brazil), Catalan, Basque and
-Galician. It understands keys as letters (D, F sharp, B flat; and Danish and
-German H, B, Fis, Es) or as solfège (re, si bemol), with major and minor.
+French, Italian, Dutch, Portuguese (Portugal and Brazil), Catalan, Basque,
+Galician, Swedish and Norwegian Bokmål. It understands keys as letters (D, F
+sharp, B flat; and Danish and German H, B, Fis, Es, Swedish and Norwegian Fiss,
+Ess) or as solfège (re, si bemol), with major and minor.
 
 [![Build](https://github.com/emkay-voice/ovos-skill-jamband/actions/workflows/publish.yml/badge.svg)](https://github.com/emkay-voice/ovos-skill-jamband/actions/workflows/publish.yml)
 [![PyPI version](https://img.shields.io/pypi/v/ovos-skill-jamband.svg)](https://pypi.org/project/ovos-skill-jamband/)
