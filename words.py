@@ -4,9 +4,8 @@ The words are the locale's .voc files (drums.voc, swing.voc, faster.voc
 ...), so every language has its own. Keys are read from note names: letters
 (D, F#, Bb; and German/Danish H, B, Fis, Es; Swedish/Norwegian Fiss, Ess) or
 solfège (re, fa#, si bemol), with major/minor ("D minor", "d-mol", "re
-menor"). A bare letter
-counts as a key only after "in" (i, en, em ...) or before major/minor, so
-"play a blues" is not in A.
+menor"). A bare letter counts as a key only after "in" (i, en, em ...) or
+before major/minor, so "play a blues" is not in A.
 """
 from __future__ import annotations
 
