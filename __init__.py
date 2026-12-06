@@ -973,6 +973,10 @@ class JamBandSkill(ConversationalSkill):
             self.gui["background_color"] = screen.BG
             self.gui.show_page("SYSTEM_ImageFrame", override_idle=True)
 
+    def can_stop(self, message=None) -> bool:
+        """ovos-workshop 8 asks before it stops a skill: only while the band plays."""
+        return self.jam is not None
+
     def stop(self):
         with self._lock:
             jam, self.jam = self.jam, None
