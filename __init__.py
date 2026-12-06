@@ -54,6 +54,7 @@ try:   # ovos-workshop 8: converse is ConversationalSkill's
 except ImportError:  # before it, every OVOSSkill could converse
     ConversationalSkill = OVOSSkill
 
+from .asking import Asking
 from . import melody as M
 from . import screen
 from . import tunes as T
@@ -72,7 +73,7 @@ SAVE_AFTER_BARS = 8         # a jam this long is worth offering to save
 BACKGROUND_VOLUME = 0.45    # background music for another skill: this loud (0-1), unless it asks otherwise
 
 
-class JamBandSkill(ConversationalSkill):
+class JamBandSkill(Asking, ConversationalSkill):
 
     def __init__(self, *args, **kwargs):
         # before OVOSSkill's own setup: its intents can be asked before initialize() has run
@@ -200,7 +201,7 @@ class JamBandSkill(ConversationalSkill):
             self.speak_dialog("heard_nothing")
             return
         self.speak_dialog("heard", self._heard(a), wait=True)
-        if self.ask_yesno("play_along_ask") == "yes":
+        if self.ask_yes_no("play_along_ask") == "yes":
             self._play_along(a)
 
     @intent_handler("play_along.intent")
@@ -674,6 +675,8 @@ class JamBandSkill(ConversationalSkill):
     def can_converse(self, message=None) -> bool:
         """OVOS asks first: is this sentence for the band?"""
         utterances = (message.data.get("utterances") if message else None) or []
+        if self.answer_wanted(message):              # a question waits for its answer (asking.py)
+            return True
         if self._asked():
             return True
         if not self.jam or not self.jam.running:
@@ -683,6 +686,8 @@ class JamBandSkill(ConversationalSkill):
     def converse(self, message=None):
         if message is None:
             return False
+        if self.take_answer(message):
+            return True
         for utterance in message.data.get("utterances") or []:
             if self._asked() and self.answer(utterance):
                 return True
@@ -975,16 +980,18 @@ class JamBandSkill(ConversationalSkill):
 
     def can_stop(self, message=None) -> bool:
         """ovos-workshop 8 asks before it stops a skill: only while the band plays."""
-        return self.jam is not None
+        return self.jam is not None or self.is_asking()
 
     def stop(self):
+        asking = self.is_asking()
+        self.wake()                                   # a question waiting now ends
         with self._lock:
             jam, self.jam = self.jam, None
         self.playing_name = ""
         self.offer_save = True
         self.guided = False
         if jam is None:
-            return False
+            return asking
         jam.stop()
         self.gui.release()
         return True

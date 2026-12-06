@@ -341,13 +341,13 @@ def test_what_music_is_this(skill, monkeypatch):
     heard = {"tempo": 92, "beats_per_bar": 3, "key": "D", "minor": False, "swing": 0.0, "style": "waltz",
              "sure": {"tempo": 0.8, "meter": 0.7, "key": 0.6}}
     monkeypatch.setattr(skill, "_listen_to_music", lambda seconds=10.0: dict(heard))
-    monkeypatch.setattr(skill, "ask_yesno", lambda *a, **k: "no")
+    monkeypatch.setattr(skill, "ask_yes_no", lambda *a, **k: "no")
     skill.handle_what_music(Message("", {"utterance": "what music is this"}))
     name, data = skill.speak_dialog.call_args_list[-1][0][:2]
     assert name == "heard" and data["style"] == "waltz" and data["tempo"] == 92 and data["key"] == "D major"
     assert data["time"] == "3"
     started = []
-    monkeypatch.setattr(skill, "ask_yesno", lambda *a, **k: "yes")
+    monkeypatch.setattr(skill, "ask_yes_no", lambda *a, **k: "yes")
     monkeypatch.setattr(skill, "_play_along", lambda a: started.append(a))
     skill.handle_what_music(Message("", {"utterance": "what music is this"}))
     assert started and started[0]["style"] == "waltz"
