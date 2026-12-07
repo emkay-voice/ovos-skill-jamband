@@ -226,6 +226,11 @@ moved so it does). [ovos-skill-dance-teacher](https://github.com/emkay-voice/ovo
 dances to it. [ovos-skill-exercise-coach](https://github.com/emkay-voice/ovos-skill-exercise-coach)
 counts its exercises this way.
 
+## Time to think
+
+The questions are answered without the
+wake word (`answer_seconds`, 30 seconds) – the listener's hybrid mode, through [ovos-patient-listening](https://github.com/emkay-voice/ovos-patient-listening) – but never while the music plays; then the wake word is the way in.
+
 ## Install
 ```bash
 pip install ovos-skill-jamband
