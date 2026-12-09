@@ -1,4 +1,4 @@
-# <img src='icon.png' card_color='#ffcc33' width='50' height='50' style='vertical-align:bottom'/> Jam Band
+# <img src='https://raw.githubusercontent.com/emkay-voice/ovos-skill-jamband/main/icon.png' card_color='#ffcc33' width='50' height='50' style='vertical-align:bottom'/> Jam Band
 
 A band you lead with your voice. Ask for drums, and the drums start. Ask for
 a bass, and it comes in on the next bar. Ask for the whole band, and you get
@@ -238,7 +238,7 @@ pip install ovos-skill-jamband
 
 ## Development
 
-See [DEVELOPMENT.md](DEVELOPMENT.md).
+See [DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-jamband/blob/main/DEVELOPMENT.md).
 
 ## Category
 **Entertainment**
