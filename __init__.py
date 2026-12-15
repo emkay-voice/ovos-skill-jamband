@@ -102,7 +102,9 @@ class JamBandSkill(Asking, ConversationalSkill):
                                   ("ovos.jamband.background.status", self.handle_background_status),
                                   ("ovos.jamband.background.volume", self.handle_background_volume),
                                   ("ovos.jamband.background.tempo", self.handle_background_tempo),
-                                  ("ovos.jamband.analyse", self.handle_analyse)):
+                                  ("ovos.jamband.analyse", self.handle_analyse),
+                                  # an instrument tapped on the screen (gui/web/SYSTEM_image.json)
+                                  (f"{self.skill_id}.toggle", self.handle_toggle)):
             self.add_event(msg_type, handler)
 
     def words(self) -> Words:
@@ -971,12 +973,38 @@ class JamBandSkill(Asking, ConversationalSkill):
         elif st.melody and bar >= jam.quiet_until:
             lit.append(st.lead)
         self.gui["image"] = screen.render(title, chord, upcoming, lit, names, note)
+        # the same, as data, for a GUI that draws the skill's own page (gui/web/SYSTEM_image.json,
+        # ovos-gui-web): the instruments are tapped to come in or leave
+        self.gui["heading"] = title
+        self.gui["chord"] = chord.name
+        self.gui["upcoming"] = "  ".join(c.name for c in upcoming)
+        self.gui["note"] = note
+        self.gui["band"] = self._band_page(lit, names)
         if bar == 0:
             self.gui["title"] = ""
             self.gui["caption"] = ""
             self.gui["fill"] = "PreserveAspectFit"
             self.gui["background_color"] = screen.BG
             self.gui.show_page("SYSTEM_ImageFrame", override_idle=True)
+
+    def _band_page(self, lit, names) -> list:
+        return [{"part": p, "name": names.get(p, p), "icon": screen.ICON[p], "on": p in lit} for p in PARTS]
+
+    def handle_toggle(self, message):
+        """An instrument tapped on the screen: it comes in, or leaves, from the next bar."""
+        jam = self.jam
+        part = (message.data or {}).get("part")
+        if not jam or not jam.running or part not in PARTS:
+            return
+        if part in jam.state.parts:
+            jam.remove(part)
+            now = [p for p in jam.state.parts if p != part]
+        else:
+            jam.add(part)
+            now = list(jam.state.parts) + [part]
+        # lit at once; the band itself changes on the next bar
+        self.gui["band"] = self._band_page(now, {p: self._name(p) for p in PARTS})
+        self._keep_active()
 
     def can_stop(self, message=None) -> bool:
         """ovos-workshop 8 asks before it stops a skill: only while the band plays."""

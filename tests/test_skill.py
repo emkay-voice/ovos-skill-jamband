@@ -361,3 +361,27 @@ def test_play_along_in_the_key_and_tempo_heard(skill, monkeypatch):
     monkeypatch.setattr(skill, "speak_dialog", lambda name, *a, **k: said.append(name))
     skill.handle_play_along(Message("", {"utterance": "play along with this"}))
     assert said[-1] == "heard_nothing"
+
+
+def test_instruments_tapped_on_the_screen(skill):
+    """gui/web/SYSTEM_image.json: a tapped instrument comes in, or leaves, and is lit at once."""
+    skill.handle_jam(MagicMock(data={"utterance": "let's jam"}))
+    skill.converse(Message("", {"utterances": ["drums"]}))
+    skill.handle_toggle(Message(f"{skill.skill_id}.toggle", {"part": "bass"}))
+    band = {b["part"]: b["on"] for b in skill.gui.__setitem__.call_args_list[-1][0][1]}
+    assert band["bass"] and band["drums"] and not band["piano"]
+    deadline = time.time() + 5
+    while "bass" not in skill.jam.state.parts and time.time() < deadline:
+        time.sleep(0.05)
+    assert "bass" in skill.jam.state.parts
+    skill.handle_toggle(Message(f"{skill.skill_id}.toggle", {"part": "drums"}))
+    band = {b["part"]: b["on"] for b in skill.gui.__setitem__.call_args_list[-1][0][1]}
+    assert not band["drums"] and band["bass"]
+    skill.handle_toggle(Message(f"{skill.skill_id}.toggle", {"part": "kazoo"}))   # not an instrument: nothing
+
+
+def test_the_screen_page_is_packaged():
+    import json
+    page = json.loads((ROOT / "gui" / "web" / "SYSTEM_image.json").read_text())
+    assert page["format"] == "ovos-page/1"
+    assert any(c.get("item", {}).get("event") == "toggle" for c in page["children"])

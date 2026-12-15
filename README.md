@@ -143,7 +143,11 @@ style's own band, part by part. A key you ask for stays when you change the
 style. The style's default key changes it only if you never chose one.
 
 The screen shows the chord now, big, the next ones, and who is playing -
-and who solos, a break, and the melody.
+and who solos, a break, and the melody. On a screen drawn by
+[ovos-gui-web](https://github.com/emkay-voice/ovos-gui-web) (as in Emkay) the
+instruments are buttons: tap one to bring it in, tap it again and it leaves,
+from the next bar (`gui/web/SYSTEM_image.json`). Other GUIs show the same as a
+picture.
 
 ## The band behind it
 

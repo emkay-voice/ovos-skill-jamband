@@ -1,0 +1,45 @@
+{
+  "format": "ovos-page/1",
+  "align": "top",
+  "children": [
+    {
+      "type": "text",
+      "text": "{{heading}}",
+      "muted": true,
+      "if": "{{heading}}"
+    },
+    {
+      "type": "text",
+      "text": "{{note}}",
+      "size": "large",
+      "if": "{{note}}"
+    },
+    {
+      "type": "big",
+      "text": "{{chord}}",
+      "if": "{{chord}}"
+    },
+    {
+      "type": "text",
+      "text": "{{upcoming}}",
+      "muted": true,
+      "size": "large",
+      "if": "{{upcoming}}"
+    },
+    {
+      "type": "list",
+      "style": "grid",
+      "each": "{{band}}",
+      "if": "{{band}}",
+      "item": {
+        "title": "{{.icon}}",
+        "label": "{{.name}}",
+        "on": "{{.on}}",
+        "event": "toggle",
+        "data": {
+          "part": "{{.part}}"
+        }
+      }
+    }
+  ]
+}
