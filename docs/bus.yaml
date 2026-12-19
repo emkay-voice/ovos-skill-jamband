@@ -1,0 +1,108 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  mycroft.mic.listen:
+    when: say the question and wait for the next thing the user says, listening without the wake word
+  ovos.jamband.analyse.response:
+    when: answers ovos.jamband.analyse
+  ovos.jamband.background.start.response:
+    when: answers ovos.jamband.background.start
+    data: '{error, ok}'
+  ovos.jamband.background.status.response:
+    when: answers ovos.jamband.background.status
+  ovos.jamband.background.stop.response:
+    when: answers ovos.jamband.background.stop
+    data: '{ok}'
+  ovos.jamband.background.tempo.response:
+    when: answers ovos.jamband.background.tempo
+    data: '{change_bar, change_start, error, ok, playing}'
+  ovos.jamband.background.volume.response:
+    when: answers ovos.jamband.background.volume
+    data: '{error, ok, playing, volume}'
+  ovos.jamband.jams.delete.response:
+    when: answers ovos.jamband.jams.delete
+  ovos.jamband.jams.list.response:
+    when: answers ovos.jamband.jams.list
+  ovos.jamband.jams.midi.response:
+    when: answers ovos.jamband.jams.midi
+  ovos.jamband.jams.play.response:
+    when: answers ovos.jamband.jams.play
+    data: '{error, playing}'
+  ovos.jamband.jams.rename.response:
+    when: answers ovos.jamband.jams.rename
+  ovos.jamband.stop.response:
+    when: answers ovos.jamband.stop
+  ovos.midi.status:
+    when: ovos-phal-plugin-midi's status, or None when it doesn't answer
+  recognizer_loop:record_stop:
+    when: just the sound for seconds – music playing in the room – as (samples, sample rate), or None (no recording
+      came)
+  recognizer_loop:state.set:
+    when: just the sound for seconds – music playing in the room – as (samples, sample rate), or None (no recording
+      came)
+    data: '{recording_name, state}'
+listens:
+  ovos.jamband.analyse:
+    does: 'ovos.jamband.analyse {seconds}: listen to the music in the room and answer what it is (analyse.analyse())
+      – for other skills (the music teacher)'
+    data: seconds (10)
+    reply: 'listens to the music in the room: tempo, beats_per_bar (3 or 4), key ("Am"), minor, swing, style (a
+      guess, one of the styles), sure per part (0-1) – or error'
+  ovos.jamband.background.start:
+    does: 'data: style, tempo, parts (default: the style''s band), volume (0-1), and optionally:'
+    data: 'style, tempo, parts (default: the style''s band), volume (0–1, default 0.45); optionally tune (a tune
+      of the library, or any for one at random – the band plays its melody, so the music differs each time within
+      the style), not (tunes to leave out), own (tunes the skill brings itself, as a tune file holds them, each
+      with an id: tune may name one, and any picks among them too – a workout''s own themes), intro (bars of lead-in
+      before the top: the chords'' last bars, no melody yet; the band builds up in it, the parts coming in one after
+      another in the order given, all by the top, unless build is false), lang (to name the tune in), steady (true:
+      not turned down while OVOS speaks – needs ovos-phal-plugin-midi 0.3.0)'
+    reply: 'ok, and the beat grid: bar_start (the wall time, time.time(), at which bar 0 starts), top_start (when
+      the intro is over), tempo, beats_per_bar – plus style, key, parts, tune, title (its name in lang), for. Or
+      error: busy (a jam is playing) or no_midi'
+  ovos.jamband.background.status:
+    does: answers whether background music is playing, and which style
+    reply: 'as start, or playing: false'
+  ovos.jamband.background.stop:
+    does: 'data: finish (default true: end on a last chord at the next bar line)'
+    data: 'finish (default true: a last chord on the next bar line)'
+    reply: ok
+  ovos.jamband.background.tempo:
+    does: 'data: tempo'
+    data: tempo
+    reply: 'faster or slower from the next bar line, without a stop: as status – the new grid – with change_bar
+      and change_start, the bar the new tempo begins on and when'
+  ovos.jamband.background.volume:
+    does: 'data: volume (0-1)'
+    data: volume (0–1)
+    reply: as status, with volume
+  ovos.jamband.jams.delete:
+    does: 'control panel: deletes a saved jam'
+    data: id
+    reply: as list, or error
+  ovos.jamband.jams.list:
+    does: 'control panel: lists the saved jams'
+    reply: jams (id, name in the device's language, bundled, saved, bars, style, key, tempo; yours newest first),
+      playing
+  ovos.jamband.jams.midi:
+    does: 'control panel: gives a saved jam as a MIDI file (base64)'
+    data: id
+    reply: name, midi (a Standard MIDI File, base64)
+  ovos.jamband.jams.play:
+    does: 'control panel: plays a saved jam'
+    data: id
+    reply: playing (the name); the jam starts once Emkay has said so
+  ovos.jamband.jams.rename:
+    does: 'control panel: renames a saved jam'
+    data: id, name
+    reply: as list, or error (taken, not yours)
+  ovos.jamband.stop:
+    does: 'control panel: stops the band'
+    reply: as list
+  ovos.midi.input:
+    does: hears the keys played on a MIDI keyboard, to play along
+  ovos.midi.status.response:
+    does: 'the answer: whether the MIDI synth is there and ready'
+  recognizer_loop:record_end:
+    does: knows Emkay stopped listening to a question
