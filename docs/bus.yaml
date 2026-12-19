@@ -36,11 +36,9 @@ emits:
   ovos.midi.status:
     when: ovos-phal-plugin-midi's status, or None when it doesn't answer
   recognizer_loop:record_stop:
-    when: just the sound for seconds – music playing in the room – as (samples, sample rate), or None (no recording
-      came)
+    when: records a few seconds of the music in the room, to tell its style
   recognizer_loop:state.set:
-    when: just the sound for seconds – music playing in the room – as (samples, sample rate), or None (no recording
-      came)
+    when: records a few seconds of the music in the room, to tell its style
     data: '{recording_name, state}'
 listens:
   ovos.jamband.analyse:
@@ -50,7 +48,7 @@ listens:
     reply: 'listens to the music in the room: tempo, beats_per_bar (3 or 4), key ("Am"), minor, swing, style (a
       guess, one of the styles), sure per part (0-1) – or error'
   ovos.jamband.background.start:
-    does: 'data: style, tempo, parts (default: the style''s band), volume (0-1), and optionally:'
+    does: plays background music for another skill – style, tempo, parts, volume
     data: 'style, tempo, parts (default: the style''s band), volume (0–1, default 0.45); optionally tune (a tune
       of the library, or any for one at random – the band plays its melody, so the music differs each time within
       the style), not (tunes to leave out), own (tunes the skill brings itself, as a tune file holds them, each
@@ -65,16 +63,16 @@ listens:
     does: answers whether background music is playing, and which style
     reply: 'as start, or playing: false'
   ovos.jamband.background.stop:
-    does: 'data: finish (default true: end on a last chord at the next bar line)'
+    does: stops the background music – on a last chord at the next bar line, or at once
     data: 'finish (default true: a last chord on the next bar line)'
     reply: ok
   ovos.jamband.background.tempo:
-    does: 'data: tempo'
+    does: changes the background music's tempo from the next bar line
     data: tempo
     reply: 'faster or slower from the next bar line, without a stop: as status – the new grid – with change_bar
       and change_start, the bar the new tempo begins on and when'
   ovos.jamband.background.volume:
-    does: 'data: volume (0-1)'
+    does: changes the background music's volume
     data: volume (0–1)
     reply: as status, with volume
   ovos.jamband.jams.delete:
