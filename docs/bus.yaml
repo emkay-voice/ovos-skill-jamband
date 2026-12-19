@@ -34,7 +34,7 @@ emits:
   ovos.jamband.stop.response:
     when: answers ovos.jamband.stop
   ovos.midi.status:
-    when: ovos-phal-plugin-midi's status, or None when it doesn't answer
+    when: asks whether the MIDI synth is there and ready
   recognizer_loop:record_stop:
     when: records a few seconds of the music in the room, to tell its style
   recognizer_loop:state.set:
