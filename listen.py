@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 from ovos_bus_client.message import Message
+from ovos_bus_names import on_both
 
 from . import melody as M
 
@@ -60,7 +61,7 @@ class Listen:
         """Just the sound for `seconds` - music playing in the room - as
         (samples, sample rate), or None (no recording came)."""
         name = f"jamband-music-{int(time.time() * 1000)}"
-        self.bus.on("recognizer_loop:record_end", self._on_end)
+        off_end = on_both(self.bus, "recognizer_loop:record_end", self._on_end)   # and ovos.listener.record.ended
         try:
             self.bus.emit(Message("recognizer_loop:state.set", {"state": "recording", "recording_name": name}))
             t0 = time.time()
@@ -72,7 +73,7 @@ class Listen:
                     self.bus.emit(Message("recognizer_loop:record_stop"))
                     stopped = True
         finally:
-            self.bus.remove("recognizer_loop:record_end", self._on_end)
+            off_end()
         wav = self.folder / f"{name}.wav"
         for _ in range(30):
             if wav.exists():
@@ -92,7 +93,7 @@ class Listen:
     def hear(self, tempo: int | None = None, bar_start: float | None = None, meter: int = 4):
         name = f"jamband-{int(time.time() * 1000)}"
         self.bus.on("ovos.midi.input", self._on_key)
-        self.bus.on("recognizer_loop:record_end", self._on_end)
+        off_end = on_both(self.bus, "recognizer_loop:record_end", self._on_end)   # and ovos.listener.record.ended
         try:
             self.bus.emit(Message("recognizer_loop:state.set", {"state": "recording", "recording_name": name}))
             t0 = time.time()
@@ -106,7 +107,7 @@ class Listen:
                     stopped = True
         finally:
             self.bus.remove("ovos.midi.input", self._on_key)
-            self.bus.remove("recognizer_loop:record_end", self._on_end)
+            off_end()
         if self.keys:
             mel = M.from_played(self.keys, tempo or 100, meter=meter)
             return mel, tempo or 100, M.key_of(mel.notes) if mel else None
