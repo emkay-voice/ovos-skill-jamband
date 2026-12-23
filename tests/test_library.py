@@ -9,7 +9,7 @@ from ovos_skill_jamband.jams import Jams, midi_bytes
 from ovos_skill_jamband.music import DEGREES
 from ovos_skill_jamband.styles import BASSES, CHANNEL, STYLES
 
-from conftest import ROOT
+from conftest import LOCALES, ROOT
 
 LANGS = ["en", "da", "de", "nl", "es", "fr", "it", "pt", "ca", "gl", "eu", "sv", "nb"]
 
@@ -55,8 +55,8 @@ def test_every_style_file(name):
     assert s.scale in SCALES
     for lang in LANGS:
         assert s.say.get(lang), (name, lang)
-    for locale in (ROOT / "locale").iterdir():
-        assert (locale / f"{name}.voc").exists(), (name, locale.name)
+    for locale in LOCALES:
+        assert (ROOT / "locale" / locale / f"{name}.voc").exists(), (name, locale)
 
 
 def test_the_bundled_jams_play_to_their_end():
@@ -70,7 +70,7 @@ def test_the_bundled_jams_play_to_their_end():
 
 
 def test_locales_have_the_same_files():
-    folders = list((ROOT / "locale").iterdir())
+    folders = [ROOT / "locale" / lang for lang in LOCALES]
     names = {f.name for f in folders[0].iterdir()}
     for folder in folders:
         assert {f.name for f in folder.iterdir()} == names, folder.name

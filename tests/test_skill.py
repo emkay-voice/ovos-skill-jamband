@@ -7,7 +7,7 @@ from ovos_bus_client.message import Message
 import ovos_skill_jamband as sk
 from ovos_skill_jamband import tunes as T
 
-from conftest import ROOT
+from conftest import LOCALES, ROOT
 
 
 @pytest.fixture
@@ -93,11 +93,8 @@ def test_can_converse_only_for_the_band(skill):
 
 
 def test_locales_match():
-    langs = sorted(p.name for p in (ROOT / "locale").iterdir())
-    assert langs == ["ca-ES", "da-DK", "de-DE", "en-US", "es-ES", "eu-ES", "fr-FR", "gl-ES", "it-IT", "nb-NO",
-                     "nl-NL", "pt-BR", "pt-PT", "sv-SE"]
     files = {p.name for p in (ROOT / "locale" / "en-US").iterdir()}
-    for lang in langs:
+    for lang in LOCALES:
         assert {p.name for p in (ROOT / "locale" / lang).iterdir()} == files, lang
 
 

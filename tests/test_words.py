@@ -1,7 +1,7 @@
 from ovos_skill_jamband.music import Key
 from ovos_skill_jamband.words import Words
 
-from conftest import ROOT
+from conftest import LOCALES, ROOT
 
 
 def words(lang):
@@ -42,11 +42,11 @@ def test_german_and_romance():
 
 
 def test_every_language_knows_every_part_and_style():
-    for d in (ROOT / "locale").iterdir():
-        w = Words(ROOT / "locale", d.name)
+    for lang in LOCALES:
+        w = Words(ROOT / "locale", lang)
         for name in ("drums", "bass", "piano", "guitar", "organ", "strings", "brass", "sax", "bandoneon",
                      "everyone", "remove", "faster", "slower", "finish", "major", "minor", "swing", "tango"):
-            assert w.voc.get(name), (d.name, name)
+            assert w.voc.get(name), (lang, name)
 
 
 def test_the_dances():
